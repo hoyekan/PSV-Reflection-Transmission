@@ -1,5 +1,4 @@
-### P-SV reflection/transmission study
-======================================
+## P-SV reflection/transmission study
 
 Compute and visualise exact P-incidence P-SV reflection and transmission at a
 welded elastic interface or a traction-free surface. The Python module provides
