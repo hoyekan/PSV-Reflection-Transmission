@@ -1,0 +1,39 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+exports/
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# Python environments and tooling
+.venv/
+venv/
+.env
+.env.*
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LaTeX build intermediates
+*.toc
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex
+
+# Numerical exports
+/zoeppritz_avo.png
+/zoeppritz_free_surface.png
+/curves.csv
+/free_surface.csv

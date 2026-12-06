@@ -1,0 +1,153 @@
+P-SV THEORY AND NUMERICAL VALIDATION
+==================================
+
+Problem and conventions
+-----------------------
+The solver describes an incident P wave at a planar welded interface between
+two homogeneous, isotropic, lossless elastic halfspaces, or at a traction-free
+surface. Medium 1 occupies z>0 and medium 2 occupies z<0. The time convention is
+exp(+i*omega*t). Incident/transmitted potentials contain exp(+i*kz*z); reflected
+potentials contain exp(-i*kz*z). SV displacement is (-psi_z,psi_x) in a
+right-handed coordinate frame.
+
+Stable solids require positive density, shear modulus and bulk modulus:
+  rho > 0, mu = rho*Vs^2 > 0, K = rho*(Vp^2 - 4*Vs^2/3) > 0.
+Stable negative lambda is allowed. The incidence domain is 0 <= i < 90 degrees.
+Fluid interfaces, incident SV, attenuation, anisotropy and layered media require
+different boundary systems.
+
+Boundary equations and coefficients
+-----------------------------------
+The four-equation potential system imposes continuity of horizontal and vertical
+displacement and shear and normal traction. The velocity-ratio conversion from
+potential ratios to analytic displacement coefficients is
+  [R_PP,R_PS,T_PP,T_PS] = [A'/A1,B1/A1,A2/A1,B2/A1]
+                          * [1,Vp1/Vs1,Vp1/Vp2,Vp1/Vs2].
+SV polarity follows the stated curl convention. Above critical incidence the
+complex scalar coefficients are analytic amplitudes, not Euclidean displacement
+norms. An evanescent wave may have nonzero amplitude and zero normal energy flux.
+
+At normal incidence, with Zm=rhom*Vpm,
+  R_PP = (Z2-Z1)/(Z2+Z1), T_PP = 2*Z1/(Z1+Z2), R_PS = T_PS = 0.
+An interface between identical media has zero reflection and unit P transmission.
+
+Outgoing radiation and energy
+-----------------------------
+The outgoing vertical wavenumber is positive real for propagating modes and
+negative imaginary for evanescent modes. Writing kz=-i*kappa, kappa>0,
+transmitted exp(+i*kz*z)=exp(kappa*z) decays into z<0, while reflected
+exp(-i*kz*z)=exp(-kappa*z) decays into z>0.
+
+For an analytic displacement coefficient Cm, normalized outgoing normal flux is
+  Em = |Cm|^2 * rhom*vm*Re(cos(theta_m)) / (rho1*Vp1*cos(i1)).
+The four outgoing flux fractions sum to unity. Energy balance, spatial decay,
+boundary conditions and limiting cases provide complementary validation.
+
+For the default model at 50 degrees and 30 Hz, the transmitted evanescent P
+spatial factor has magnitudes about 1, 0.7414 and 0.05017 at z=0,-10,-100 m.
+
+Numerical method
+----------------
+The implementation nondimensionalizes velocity by Vp1 and density by rho1,
+equilibrates matrix rows, and uses numpy.linalg.solve. It does not form a matrix
+inverse. The coefficients are frequency independent under the stated material
+assumptions; the angular-frequency argument is positive and measured in rad/s.
+
+The identity
+  (Vp1/v)^2 - sin(i)^2 = (Vp1/v-1)*(Vp1/v+1) + cos(i)^2
+retains small vertical-slowness terms near grazing incidence. An identical-media
+check extends to 89.9999999 degrees. Exactly grazing incidence is excluded from
+normalized-flux calculations because the incident normal flux vanishes.
+
+Free surface
+------------
+The free surface uses zero shear and normal traction. A slowness expression
+evaluates the potential reflection coefficients at normal incidence without
+cotangent singularities: R_P(0)=-1 and R_SV(0)=0. Vertical surface displacement
+doubles in this polarization convention. Density cancels from the equations.
+
+For P incidence the reflected SV mode remains propagating at every allowed
+angle. At grazing, R_P tends to -1 when Vp^2 differs from 2*Vs^2. When lambda=0,
+Vp^2=2*Vs^2 and R_P tends to +1. In both cases R_SV tends to zero. The formulas
+also handle the internal zero of r_beta^2-1 in a stable negative-lambda solid.
+
+Potential-amplitude and normal-energy conversion maxima are different
+quantities. For the sampled default model they occur around 48.06 and 64.78
+degrees respectively.
+
+Linearized AVO
+--------------
+Average-angle Aki-Richards and three-term Shuey use theta=(i1+i2)/2, arithmetic
+property means and p_bar=sin(theta)/Vp_bar. They are algebraically equal with
+this convention. The effective p_bar differs from the exact Snell parameter.
+Shuey's intercept is a first-order approximation to impedance reflectivity.
+
+Both approximations require weak contrasts and angles away from critical and
+grazing incidence. The functions reject inputs at or beyond the first
+transmitted critical angle. The default largest relative contrast is 57%, so
+the model illustrates finite-contrast approximation error. The notebook also
+demonstrates decreasing error as contrasts shrink.
+
+Phase, plotting and exports
+---------------------------
+Phase is masked with NaN for coefficient magnitudes at most 1e-12. Principal
+phase wraps are broken in the plots. Logarithmic energy-residual figures use a
+machine-epsilon display floor; numerical validation retains the actual values.
+
+Importing the module preserves the notebook's Matplotlib backend. The CLI uses
+Agg, saves its figures and closes them. Both interface and free-surface modes
+support CSV export with explicit coefficient conventions and individual mode
+fluxes. The notebook displays figures and exports only when EXPORT is enabled.
+
+Validation suite and results
+----------------------------
+The automated suite contains 42 passing cases: 10 exact symbolic derivation
+checks and 32 numerical/CLI checks, with warnings treated as errors. The symbolic
+checks read the printed matrix entries and AVO coefficients from the LaTeX source:
+  - Displacement-potential, Hooke-stress and Navier identities.
+  - Every potential matrix and incident-wave vector in the source.
+  - Conversion to the printed trigonometric matrix and right-hand side.
+  - Free-surface traction equations, flux identity and endpoint limits.
+  - Exact normal-incidence impedance coefficients.
+  - Direct stress-velocity normal power for propagating and evanescent modes.
+  - First-order Aki-Richards reflectivity from the exact boundary system.
+  - The printed average-angle Aki-Richards/Shuey rearrangement.
+
+The numerical/CLI checks cover:
+  - Independent displacement/traction reconstruction from Hooke's law.
+  - Independent stress-velocity power flux.
+  - Normal-incidence impedance and identical-media limits.
+  - Both transmitted critical angles and their neighbourhoods.
+  - Evanescent decay and nonzero evanescent amplitudes with zero normal flux.
+  - Free-surface normal incidence, grazing limits and elimination zeros.
+  - Random stable media and unit/frequency invariance.
+  - Input domains, scalar phases and both CLI export modes.
+
+The notebook contains 16 cells, including 8 code cells executed in order with
+saved outputs and no cell errors. The module, tests and notebook pass Ruff lint
+and formatting checks. The 29-page theory PDF is compiled from the canonical
+.tex source, rendered and visually checked. Its LaTeX log contains no layout,
+missing-character or reference warnings. The .txt source matches the .tex file.
+
+Default interface: max |sum(E)-1| = 1.1102230246251565e-15.
+Default free surface: max |sum(E)-1| = 6.661338147750939e-16.
+Independent notebook boundary reconstruction has residuals around 1e-16 to
+1e-15 through 80 degrees and 4.27e-12 at 89.9 degrees.
+Maximum notebook Aki-Richards/Shuey difference: about 1.94e-16.
+
+Validation environment: Python 3.13.9, NumPy 2.2.6, Matplotlib 3.10.6,
+nbclient 0.11.0, nbformat 5.11.1 and SymPy 1.14.0. Tectonic/XeLaTeX compiles the theory;
+Poppler renders the PDF pages.
+
+References
+----------
+K. Aki and P. G. Richards, Quantitative Seismology, 2nd edition, University
+Science Books, 2002.
+
+R. T. Shuey, A simplification of the Zoeppritz equations, Geophysics 50 (1985),
+609-614.
+
+A. Davolio, V. Grosfeld and L. T. Santos, Impedance-type approximations of the
+P-P and P-S reflection coefficients and prediction of elastic parameters,
+WIT Annual Report 2005, pp. 199-208; equations (1)-(3) on p. 200:
+https://www.wit.uni-hamburg.de/import/documents/reports/2005/wit2005-davolio.pdf

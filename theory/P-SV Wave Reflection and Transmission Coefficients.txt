@@ -1,0 +1,1340 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\geometry{a4paper, margin=1in}
+\usepackage{setspace}
+\onehalfspacing  % for 1.5 line spacing
+\setlength{\parindent}{0pt}
+\usepackage[breakable]{tcolorbox}
+\tcbset{breakable}
+
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks
+
+\usepackage{cancel}
+
+\title{\textbf{P-SV Wave Reflection and Transmission (R/T) Coefficients}}
+\author{\normalsize You may correspond with me at \href{mailto:oyekan.geophysics@gmail.com}{oyekan.geophysics@gmail.com}.}
+\date{October, 2025}
+
+\begin{document}
+
+\maketitle
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{mode_conversion.png}
+    \caption{P-SV R/T Coefficients}
+    \label{fig:PSV}
+\end{figure}
+
+This note covers \textbf{P-SV wave reflection and transmission (R/T) coefficients}, from the \textbf{full Zoeppritz equations} to their \textbf{linearized form (Shuey's equation)} and the special case of the free surface. The P-SV problem is significantly more complex than the SH-case because P-waves and SV-waves couple at an interface. When a P-wave is incident on an interface between two elastic media, it generally generates up to four scattered waves (\ref{fig:PSV}):
+
+\begin{itemize}
+    \item \textbf{Reflected P-wave} (travels back in medium 1)
+    \item \textbf{Reflected SV-wave} (mode conversion in medium 1)
+    \item \textbf{Transmitted P-wave} (refracted into medium 2)
+    \item \textbf{Transmitted SV-wave} (mode conversion in medium 2)
+\end{itemize}
+
+This is fundamentally different from SH waves, where no mode conversion occurs because SH motion is perpendicular to the plane of incidence. This leads to a system of four equations instead of two.
+
+\section*{1. Concept Overview of P-SV Wave Propagation}
+
+\vspace{0.5cm}
+\textbf{Problem Setup}
+
+We consider a perfectly welded, planar interface between two homogeneous, isotropic, lossless elastic halfspaces. The displacement is infinitesimal (linear elasticity), and all properties are real and frequency independent. Stable solids require $\rho>0$, $\mu=\rho\beta^2>0$, and $K=\lambda+2\mu/3=\rho(\alpha^2-4\beta^2/3)>0$. Thus $\alpha^2>4\beta^2/3$; $\lambda$ need not be positive. Fluids and anisotropic, attenuating, or layered media require different systems. The derivation and implementation below use an incident P wave; Snell's law itself also applies to incident SV waves.
+
+\begin{itemize}
+    \item \textbf{Medium 1:} P-wave velocity $\alpha_1$, S-wave velocity $\beta_1$, density $\rho_1$, Lamé parameters $\lambda_1, \mu_1$
+    \item \textbf{Medium 2:} P-wave velocity $\alpha_2$, S-wave velocity $\beta_2$, density $\rho_2$, Lamé parameters $\lambda_2, \mu_2$
+\end{itemize}
+
+\vspace{0.5cm}
+\textbf{Snell's Law}
+
+For the incident P wave considered here, horizontal phase matching gives Snell's law for the incident and scattered modes:
+
+\[
+\frac{\sin i_1}{\alpha_1} = \frac{\sin j_1}{\beta_1} = \frac{\sin i_2}{\alpha_2} = \frac{\sin j_2}{\beta_2} = p
+\]
+where $p$ is the ray parameter, constant for all waves; $i_1$ is the angle of the incident (and, by symmetry, the reflected) P-wave, $j_1$ that of the reflected SV-wave, and $i_2$, $j_2$ those of the transmitted P- and SV-waves (Figure \ref{fig:PSV}). For propagating modes, angles are measured from the interface normal. We take $0\leq i_1<90^\circ$, so $0\leq p<1/\alpha_1$. For evanescent modes, the trigonometric quantities are analytic continuations defined by the vertical-wavenumber branch below, rather than real ray directions. Equivalently, $k_x=\omega p$ is shared by all five waves, with $\omega>0$ the angular frequency.
+
+\vspace{0.5em}
+\textbf{Potential Functions}
+
+\vspace{0.5em}
+To handle the coupled P-SV system, we use scalar P potential $\phi$ and scalar SV potential $\psi$, with the SV vector potential $\boldsymbol{\Psi}=(0,\psi,0)$, where the displacement $\mathbf{u}$ is:
+
+\vspace{0.5em}
+\[
+\mathbf{u} = \nabla \phi + \nabla \times \boldsymbol{\Psi}
+\]
+
+\textbf{P-waves (dilatational):}
+
+\begin{equation}
+\mathbf{u}_P = \nabla\phi
+\end{equation}
+
+\textbf{SV-waves (shear, vertical polarization):}
+\begin{equation}
+\mathbf{u}_{SV} = \nabla \times (0, \psi, 0)
+\end{equation}
+
+For 2D P-SV case in x-z plane, the vector potential has only a y-component: $\boldsymbol{\Psi} = (0, \psi, 0)$.
+
+\vspace{0.5cm}
+\textbf{Boundary Conditions}
+
+At interface $z=0$, we require continuity of:
+
+\begin{enumerate}
+    \item \textbf{Displacement:} $u_x$ and $u_z$
+
+    \begin{equation}
+    \begin{pmatrix} u_x \\ u_z \end{pmatrix} = \begin{pmatrix} \partial_x & - \partial_z \\ \partial_z & \partial_x \end{pmatrix} \begin{pmatrix} \phi \\ \psi \end{pmatrix}
+    \end{equation}
+
+    This leads to the displacement components:
+
+    \[
+    u_x = \frac{\partial \phi}{\partial x} - \frac{\partial \psi}{\partial z}, \quad u_z = \frac{\partial \phi}{\partial z} + \frac{\partial \psi}{\partial x}
+    \]
+
+    \item \textbf{Stress:} $\sigma_{zz}$ (normal stress) and $\sigma_{xz}$ (shear stress)
+\end{enumerate}
+
+Stress expressions in terms of potentials:
+
+\vspace{0.5cm}
+Remember:
+
+\[
+\sigma_{ij} = \lambda \, \delta_{ij} \, \epsilon_{kk} \, + 2 \mu \epsilon_{ij}
+\]
+
+\[
+\epsilon_{kk} = \nabla \cdot u = \epsilon_{11} + \epsilon_{22} + \epsilon_{33}
+\]
+
+\begin{align*}
+\sigma_{zz} &= \lambda \nabla^2 \phi + 2\mu \left( \frac{\partial^2 \phi}{\partial z^2} + \frac{\partial^2 \psi}{\partial x \partial z} \right) \\ \vspace{0.5cm} \\
+\sigma_{xz} &= \mu \left( 2 \frac{\partial^2 \phi}{\partial x \partial z} + \frac{\partial^2 \psi}{\partial x^2} - \frac{\partial^2 \psi}{\partial z^2} \right)
+\end{align*}
+
+\textbf{The Zoeppritz Equations:}
+
+\vspace{0.5em}
+Applying these four boundary conditions to the complete wavefield (incident P, reflected P, reflected SV, transmitted P, transmitted SV) results in a 4x4 system of linear equations. This full system is the Zoeppritz equations. Solving them gives the exact R/T coefficients for a planar interface between two solids. They are the "ground truth" but are algebraically complex and non-intuitive.
+
+\section*{2. Wave Equations in Each Medium}
+
+In each homogeneous halfspace, conservation of momentum and isotropic Hooke's law give the Navier equation (no body force):
+\[
+\rho\,\partial_{tt}\mathbf u
+=(\lambda+\mu)\nabla(\nabla\cdot\mathbf u)+\mu\nabla^2\mathbf u.
+\]
+With $\mathbf u=\nabla\phi+\nabla\times\boldsymbol\Psi$ and $\boldsymbol\Psi=(0,\psi,0)$, the divergence-free vector potential satisfies $\nabla\cdot\boldsymbol\Psi=0$. The independent P and SV equations are
+\begin{align*}
+\partial_{tt}\phi&=\alpha^2\nabla^2\phi,
+&\alpha^2&=\frac{\lambda+2\mu}{\rho},\\
+\partial_{tt}\psi&=\beta^2\nabla^2\psi,
+&\beta^2&=\frac{\mu}{\rho}.
+\end{align*}
+Substitution into the Navier equation verifies the decomposition directly; potential gauge terms that leave $\mathbf u$ unchanged do not affect the scattering problem. The harmonic plane-wave solutions for incident P are as follows.
+
+
+\textbf{Medium 1:}
+\begin{align}
+\phi_1 &= A_1 e^{i(\omega t - k_x x + k_{z\alpha_1} z)} + A' e^{i(\omega t - k_x x - k_{z\alpha_1} z)} \\
+\psi_1 &= B_1 e^{i(\omega t - k_x x - k_{z\beta_1} z)}
+\end{align}
+
+\textbf{Medium 2:}
+
+\begin{align}
+\phi_2 &= A_2 e^{i(\omega t - k_x x + k_{z\alpha_2} z)} \\
+\psi_2 &= B_2 e^{i(\omega t - k_x x + k_{z\beta_2} z)}
+\end{align}
+
+Sign conventions (time convention $e^{i\omega t}$, with $k_z > 0$ real below the critical angles):
+
+\begin{itemize}
+    \item A term $e^{i(\omega t - k_x x + k_z z)}$ propagates in the $-z$ direction --- from medium 1 toward medium 2 (the incident and transmitted waves: $A_1$, $A_2$, $B_2$).
+    \item A term $e^{i(\omega t - k_x x - k_z z)}$ propagates in the $+z$ direction --- back into medium 1 (the reflected waves: $A'$, $B_1$).
+\end{itemize}
+
+Medium 1 therefore occupies $z > 0$ and medium 2 occupies $z < 0$. Taking $z$ positive upward, this is the picture of Figure \ref{fig:PSV} (downgoing incident wave in the upper medium); taking $z$ positive downward, it is the mirror image used in the free-surface geometry of Figure \ref{fig:Free Surface} (upgoing incident wave in the halfspace below the surface). The algebra is identical in both readings provided $(x,y,z)$ remains right handed; reversing the vertical axis also reverses the out-of-plane axis and the corresponding SV-potential convention.
+
+\textbf{Wavenumber Relations}
+
+From Snell's law, $k_x$ is continuous across the interface:
+
+\begin{equation}
+k_{z\alpha_m}^{\,2} = \frac{\omega^2}{\alpha_m^2} - k_x^2, \quad k_{z\beta_m}^{\,2} = \frac{\omega^2}{\beta_m^2} - k_x^2, \qquad m = 1,2
+\end{equation}
+
+Beyond a critical angle the radicand is negative. With the stated $e^{+i\omega t}$ convention and spatial factors, the outgoing root is
+\[
+k_z=\begin{cases}
+\sqrt{\omega^2/v^2-k_x^2},& |k_x|\leq\omega/v,\\
+-i\sqrt{k_x^2-\omega^2/v^2},& |k_x|>\omega/v.
+\end{cases}
+\]
+Indeed, writing $k_z=-i\kappa$ with $\kappa>0$, a transmitted factor is $e^{+ik_z z}=e^{\kappa z}$, which decays into $z<0$, while a reflected factor is $e^{-ik_z z}=e^{-\kappa z}$, which decays into $z>0$. The principal complex square root would give the opposite sign and unphysical growth. Conjugating the complete phasor convention (time and spatial factors together) conjugates the corresponding complex coefficients.
+
+For transmitted P and SV modes, critical incident P angles exist only under the respective speed conditions:
+\[
+i_{c,P}=\sin^{-1}(\alpha_1/\alpha_2)\quad(\alpha_2>\alpha_1),
+\qquad
+i_{c,SV}=\sin^{-1}(\alpha_1/\beta_2)\quad(\beta_2>\alpha_1).
+\]
+At a critical angle the corresponding $k_z$ is zero; above it that transmitted mode is evanescent. A nonzero evanescent amplitude does not imply nonzero normal energy flux.
+
+\section*{3. Displacement Fields}
+
+\subsection*{Computing Displacements at Interface from Potentials}
+
+To handle the coupled P-SV system, we use scalar P potential $\phi$ and scalar SV potential $\psi$, with the SV vector potential $\boldsymbol{\Psi}=(0,\psi,0)$, where the displacement $\mathbf{u}$ is:
+
+\vspace{0.5em}
+\[
+\mathbf{u} = \nabla \phi + \nabla \times \boldsymbol{\Psi}
+\]
+
+\subsubsection*{P-waves (dilatational):}
+
+P-waves are \textbf{irrotational} (no rotation) and can be described by a scalar potential $\phi$ such that:
+
+\begin{equation}
+\mathbf{u}_P = \nabla\phi
+\end{equation}
+
+\textbf{In component form:}
+
+\begin{equation}\label{eq:uP}
+\boxed{u_x = \frac{\partial \phi}{\partial x}, \quad u_z = \frac{\partial \phi}{\partial z}}
+\end{equation}
+
+Here $u_y=0$ because we restrict the field to P--SV polarization. Independence of $y$ alone would also allow a separate SH field.
+
+\vspace{0.5cm}
+\textbf{Take Note:}
+
+\begin{tcolorbox}[title=Why this works]
+
+    \textbf{Wave equation for P-waves}
+    \begin{equation*}
+    \nabla^2\phi = \frac{1}{\alpha^2}\frac{\partial^2\phi}{\partial t^2}
+    \end{equation*}
+
+    \textbf{Checking irrotationality}
+    \begin{equation*}
+    \nabla \times \mathbf{u}_P = \nabla \times (\nabla\phi) = 0
+    \end{equation*}
+
+    This is always true because the curl of a gradient is identically zero.
+
+    \textbf{Dilatation (volume change)}
+    \begin{equation*}
+    \nabla \cdot \mathbf{u}_P = \nabla \cdot (\nabla\phi) = \nabla^2\phi\quad\text{(generally nonzero)}
+    \end{equation*}
+
+\end{tcolorbox}
+
+\vspace{0.5cm}
+\subsubsection*{SV-waves (shear, vertical polarization):}
+
+\vspace{0.5em}
+SV-waves are \textbf{solenoidal} (divergence-free) and can be described by a vector potential. For 2D motion in the x-z plane, we use:
+
+\begin{equation}
+\mathbf{u}_{SV} = \nabla \times (0, \psi, 0) = \nabla \times (\psi\hat{y})
+\end{equation}
+
+For 2D P-SV case in x-z plane, the vector potential has only a y-component: $\boldsymbol{\Psi} = (0, \psi, 0)$.
+
+\vspace{.5em}
+\textbf{Detailed derivation}
+
+The curl in Cartesian coordinates is:
+\begin{equation}
+\nabla \times \mathbf{A} = \begin{vmatrix} \hat{x} & \hat{y} & \hat{z} \\ \frac{\partial}{\partial x} & \frac{\partial}{\partial y} & \frac{\partial}{\partial z} \\ A_x & A_y & A_z \end{vmatrix}
+\end{equation}
+
+For $\mathbf{A} = (0, \psi, 0)$:
+
+\begin{equation}
+\nabla \times (0, \psi, 0) = \begin{vmatrix} \hat{x} & \hat{y} & \hat{z} \\ \frac{\partial}{\partial x} & \frac{\partial}{\partial y} & \frac{\partial}{\partial z} \\ 0 & \psi & 0 \end{vmatrix}
+\end{equation}
+
+\textbf{Computing each component:}
+
+\vspace{0.5em}
+\textbf{x-component:}
+\begin{equation}
+(\nabla \times \mathbf{A})_x = \frac{\partial A_z}{\partial y} - \frac{\partial A_y}{\partial z} = \frac{\partial 0}{\partial y} - \frac{\partial \psi}{\partial z} = -\frac{\partial \psi}{\partial z}
+\end{equation}
+
+For 2D problems where nothing depends on $y$ ($\partial/\partial y = 0$):
+
+\vspace{0.5em}
+\textbf{Standard curl calculation:}
+
+\begin{align}
+(\nabla \times \mathbf{A})_x &= \frac{\partial A_z}{\partial y} - \frac{\partial A_y}{\partial z} = -\frac{\partial \psi}{\partial z}\\
+(\nabla \times \mathbf{A})_y &= \frac{\partial A_x}{\partial z} - \frac{\partial A_z}{\partial x} = 0\\
+(\nabla \times \mathbf{A})_z &= \frac{\partial A_y}{\partial x} - \frac{\partial A_x}{\partial y} = \frac{\partial \psi}{\partial x}
+\end{align}
+
+\begin{equation}
+u_x = - \frac{\partial \psi}{\partial z}, \quad u_z = \frac{\partial \psi}{\partial x}
+\end{equation}
+
+\vspace{0.5cm}
+\textbf{So:}
+
+\begin{equation}
+\nabla \times \boldsymbol{\Psi} = \begin{vmatrix} \hat{x} & \hat{y} & \hat{z} \\ \frac{\partial}{\partial x} & \frac{\partial}{\partial y} & \frac{\partial}{\partial z} \\ 0 & \psi & 0 \end{vmatrix} = - \, \hat{x}\frac{\partial \psi}{\partial z} + \hat{z}\frac{\partial \psi}{\partial x}
+\end{equation}
+
+Therefore:
+\begin{equation}\label{eq:uSV}
+\boxed{u_x = - \, \frac{\partial \psi}{\partial z}, \quad u_z = +\frac{\partial \psi}{\partial x}}
+\end{equation}
+
+\begin{tcolorbox}[title=Why this works]
+
+    \textbf{Wave equation for SV-waves}
+    \begin{equation}
+    \nabla^2\psi = \frac{1}{\beta^2}\frac{\partial^2\psi}{\partial t^2}
+    \end{equation}
+
+    \textbf{Checking solenoidality (divergence-free)}
+    \begin{equation}
+    \nabla \cdot \mathbf{u}_{SV} = \frac{\partial u_x}{\partial x} + \frac{\partial u_z}{\partial z} = -\frac{\partial^2 \psi}{\partial x \partial z} + \frac{\partial^2 \psi}{\partial z \partial x} = 0
+    \end{equation}
+
+    SV-waves involve no volume change.
+
+    \textbf{Displacement rotation (curl)}
+    \begin{equation}
+    \nabla \times \mathbf{u}_{SV} = \nabla \times (\nabla \times (0,\psi,0)) = (0,-\nabla^2\psi,0)
+    \end{equation}
+
+    SV-waves involve \textbf{rotation/shear}. Infinitesimal material rotation is $\tfrac12\nabla\times\mathbf u$; velocity vorticity is $\nabla\times\dot{\mathbf u}$.
+
+\end{tcolorbox}
+
+\vspace{0.5em}
+So, from equations \ref{eq:uP} and \ref{eq:uSV}:
+
+\vspace{0.5em}
+\textbf{Horizontal displacement:}
+
+\begin{equation}
+u_x = \frac{\partial \phi}{\partial x} - \frac{\partial \psi}{\partial z}
+\end{equation}
+
+\textbf{Vertical displacement:}
+
+\begin{equation}
+u_z = \frac{\partial \phi}{\partial z} + \frac{\partial \psi}{\partial x}
+\end{equation}
+
+In matrix form, the displacement--potential relation is as follows; continuity requires this expression to agree on the two sides of the interface:
+
+\begin{equation}
+\boxed{
+\begin{pmatrix} u_x \\ u_z \end{pmatrix} = \begin{pmatrix} \partial_x & -\partial_z \\ \partial_z & \partial_x \end{pmatrix} \begin{pmatrix} \phi \\ \psi \end{pmatrix}}
+\end{equation}
+
+\section*{4. Stress Components from Potentials}
+
+\subsection*{General Stress-Strain Relations}
+
+For an isotropic elastic medium, the stress tensor is:
+
+\begin{equation}\label{eq:hooke}
+\sigma_{ij} = \lambda \delta_{ij} \epsilon_{kk} + 2\mu \epsilon_{ij}
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $\lambda, \mu$ are Lamé parameters
+    \item $\delta_{ij}$ is the Kronecker delta
+    \item $\epsilon_{kk} = \epsilon_{11} + \epsilon_{22} + \epsilon_{33}$ is the dilatation (volumetric strain)
+    \item $\epsilon_{ij} = \frac{1}{2}\left(\frac{\partial u_i}{\partial x_j} + \frac{\partial u_j}{\partial x_i}\right)$ is the strain tensor
+\end{itemize}
+
+\subsubsection*{Step 1: Express Dilatation in Terms of Displacement}
+
+The dilatation is:
+\begin{equation}
+\epsilon_{kk} = \nabla \cdot \mathbf{u} = \frac{\partial u_x}{\partial x} + \frac{\partial u_y}{\partial y} + \frac{\partial u_z}{\partial z}
+\end{equation}
+
+For 2D problems in the x-z plane (no y-dependence):
+\begin{equation}
+\epsilon_{kk} = \frac{\partial u_x}{\partial x} + \frac{\partial u_z}{\partial z}
+\end{equation}
+
+\subsubsection*{Step 2: Express Displacements in Terms of Potentials}
+
+Recall:
+
+\begin{itemize}
+    \item P-wave: $\mathbf{u}_P = \nabla\phi$, so $u_x = \frac{\partial\phi}{\partial x}$, $u_z = \frac{\partial\phi}{\partial z}$
+    \item SV-wave: $\mathbf{u}_{SV} = \nabla \times (0, \psi, 0)$, so $u_x = -\frac{\partial\psi}{\partial z}$, $u_z = \frac{\partial\psi}{\partial x}$
+\end{itemize}
+
+Total displacement:
+\begin{align}
+u_x &= \frac{\partial\phi}{\partial x} - \frac{\partial\psi}{\partial z}\\
+u_z &= \frac{\partial\phi}{\partial z} + \frac{\partial\psi}{\partial x}
+\end{align}
+
+\subsubsection*{Step 3: Calculate Dilatation}
+
+\begin{equation}
+\epsilon_{kk} = \frac{\partial u_x}{\partial x} + \frac{\partial u_z}{\partial z}
+\end{equation}
+
+\begin{equation}
+= \frac{\partial}{\partial x}\left(\frac{\partial\phi}{\partial x} - \frac{\partial\psi}{\partial z}\right) + \frac{\partial}{\partial z}\left(\frac{\partial\phi}{\partial z} + \frac{\partial\psi}{\partial x}\right)
+\end{equation}
+
+\begin{equation}
+= \frac{\partial^2\phi}{\partial x^2} - \frac{\partial^2\psi}{\partial x\partial z} + \frac{\partial^2\phi}{\partial z^2} + \frac{\partial^2\psi}{\partial z\partial x}
+\end{equation}
+
+\begin{equation}
+= \frac{\partial^2\phi}{\partial x^2} - \cancel{\frac{\partial^2\psi}{\partial x\partial z}} + \frac{\partial^2\phi}{\partial z^2} + \cancel{\frac{\partial^2\psi}{\partial z\partial x}}
+\end{equation}
+
+\begin{equation}
+\epsilon_{kk} = \frac{\partial^2\phi}{\partial x^2} + \frac{\partial^2\phi}{\partial z^2} = \nabla^2\phi
+\end{equation}
+
+\textbf{So:}
+
+\begin{equation}
+\boxed{\epsilon_{kk} = \nabla \cdot \mathbf{u} = \nabla^2\phi}
+\end{equation}
+
+This shows that the dilatation depends only on the P-wave potential $\phi$, not on the SV-wave potential $\psi$.
+
+\subsubsection*{Step 4: Derive $\sigma_{zz}$}
+
+From the general formula (equation~\ref{eq:hooke}):
+
+\begin{equation}
+\sigma_{zz} = \lambda\epsilon_{kk} + 2\mu\epsilon_{zz}
+\end{equation}
+
+where:
+
+\begin{equation}
+\epsilon_{zz} = \frac{\partial u_z}{\partial z}
+\end{equation}
+
+\subsubsection*{Computing $\epsilon_{zz}$}
+
+\begin{equation}
+\epsilon_{zz} = \frac{\partial u_z}{\partial z} = \frac{\partial}{\partial z}\left(\frac{\partial\phi}{\partial z} + \frac{\partial\psi}{\partial x}\right) = \frac{\partial^2\phi}{\partial z^2} + \frac{\partial^2\psi}{\partial x\partial z}
+\end{equation}
+
+\subsubsection*{Substituting into $\sigma_{zz}$}
+
+\begin{equation}
+\sigma_{zz} = \lambda\nabla^2\phi + 2\mu\left(\frac{\partial^2\phi}{\partial z^2} + \frac{\partial^2\psi}{\partial x\partial z}\right)
+\end{equation}
+
+\begin{equation}
+= \lambda\left(\frac{\partial^2\phi}{\partial x^2} + \frac{\partial^2\phi}{\partial z^2}\right) + 2\mu\frac{\partial^2\phi}{\partial z^2} + 2\mu\frac{\partial^2\psi}{\partial x\partial z}
+\end{equation}
+
+\begin{equation}
+= \lambda\frac{\partial^2\phi}{\partial x^2} + \lambda\frac{\partial^2\phi}{\partial z^2} + 2\mu\frac{\partial^2\phi}{\partial z^2} + 2\mu\frac{\partial^2\psi}{\partial x\partial z}
+\end{equation}
+
+\begin{equation}
+= \lambda\left(\frac{\partial^2\phi}{\partial x^2} + \frac{\partial^2\phi}{\partial z^2}\right) + 2\mu\frac{\partial^2\phi}{\partial z^2} + 2\mu\frac{\partial^2\psi}{\partial x\partial z}
+\end{equation}
+
+Note that $\nabla^2\phi = \frac{\partial^2\phi}{\partial x^2} + \frac{\partial^2\phi}{\partial z^2}$, So, this can be rewritten as:
+
+\begin{equation}
+\sigma_{zz} = \lambda\nabla^2\phi + 2\mu\frac{\partial^2\phi}{\partial z^2} + 2\mu\frac{\partial^2\psi}{\partial x\partial z}
+\end{equation}
+
+\begin{equation}
+\boxed{\sigma_{zz} = \lambda\nabla^2\phi + 2\mu\left(\frac{\partial^2\phi}{\partial z^2} + \frac{\partial^2\psi}{\partial x\partial z}\right)}
+\end{equation}
+
+\subsubsection*{Step 5: Derive $\sigma_{xz}$}
+
+The shear stress is:
+
+\begin{equation}
+\sigma_{xz} = 2\mu\epsilon_{xz} = 2 \cdot \mu \cdot \frac{1}{2} \left(\frac{\partial u_x}{\partial z} + \frac{\partial u_z}{\partial x}\right) = \mu \left(\frac{\partial u_x}{\partial z} + \frac{\partial u_z}{\partial x}\right)
+\end{equation}
+
+\subsubsection*{Computing Each Term}
+
+\textbf{First term:}
+
+\begin{equation}
+\frac{\partial u_x}{\partial z} = \frac{\partial}{\partial z}\left(\frac{\partial\phi}{\partial x} - \frac{\partial\psi}{\partial z}\right) = \frac{\partial^2\phi}{\partial x\partial z} - \frac{\partial^2\psi}{\partial z^2}
+\end{equation}
+
+\textbf{Second term:}
+
+\begin{equation}
+\frac{\partial u_z}{\partial x} = \frac{\partial}{\partial x}\left(\frac{\partial\phi}{\partial z} + \frac{\partial\psi}{\partial x}\right) = \frac{\partial^2\phi}{\partial z\partial x} + \frac{\partial^2\psi}{\partial x^2}
+\end{equation}
+
+\subsubsection*{Adding the Terms}
+
+\begin{equation}
+\frac{\partial u_x}{\partial z} + \frac{\partial u_z}{\partial x} = \frac{\partial^2\phi}{\partial x\partial z} - \frac{\partial^2\psi}{\partial z^2} + \frac{\partial^2\phi}{\partial x\partial z} + \frac{\partial^2\psi}{\partial x^2}
+\end{equation}
+
+\begin{equation}
+= 2\frac{\partial^2\phi}{\partial x\partial z} - \frac{\partial^2\psi}{\partial z^2} + \frac{\partial^2\psi}{\partial x^2}
+\end{equation}
+
+\subsubsection*{Final Expression for $\sigma_{xz}$}
+
+\begin{equation}
+\sigma_{xz} = \mu\left(2\frac{\partial^2\phi}{\partial x\partial z} - \frac{\partial^2\psi}{\partial z^2} + \frac{\partial^2\psi}{\partial x^2}\right)
+\end{equation}
+
+\begin{equation}
+\boxed{\sigma_{xz} = \mu\left(2\frac{\partial^2\phi}{\partial x\partial z} + \frac{\partial^2\psi}{\partial x^2} - \frac{\partial^2\psi}{\partial z^2} \right)}
+\end{equation}
+
+\vspace{0.5em}
+The fundamental relationships are:
+
+\begin{equation}
+\boxed{\epsilon_{kk} = \nabla \cdot \mathbf{u} = \epsilon_{11} + \epsilon_{22} + \epsilon_{33} = \nabla^2\phi}
+\end{equation}
+
+\begin{equation}
+\boxed{\sigma_{zz} = \lambda\nabla^2\phi + 2\mu\left(\frac{\partial^2\phi}{\partial z^2} + \frac{\partial^2\psi}{\partial x\partial z}\right) = \lambda(\partial_{xx}\phi + \partial_{zz}\phi) + 2\mu(\partial_{zz}\phi + \partial_{xz}\psi)}
+\end{equation}
+
+\begin{equation}
+\boxed{\sigma_{xz} = \mu\left(2\frac{\partial^2\phi}{\partial x\partial z} + \frac{\partial^2\psi}{\partial x^2} - \frac{\partial^2\psi}{\partial z^2}\right) = \mu \left(2\partial_{xz}\phi + \partial_{xx}\psi - \partial_{zz}\psi\right)}
+\end{equation}
+
+\vspace{0.7em}
+\textbf{Physical Interpretation}
+
+\begin{itemize}
+    \item The dilatation $\epsilon_{kk}$ depends only on the P-wave potential $\phi$, confirming that only P-waves cause volume changes.
+
+    \item The normal stress $\sigma_{zz}$ involves both $\phi$ and $\psi$, showing coupling between P and SV waves at boundaries.
+
+    \item The shear stress $\sigma_{xz}$ also involves both potentials, demonstrating mode conversion.
+
+    \item These expressions allow us to write boundary conditions entirely in terms of $\phi$ and $\psi$, which is essential for deriving the Zoeppritz equations.
+\end{itemize}
+
+\section*{5. Boundary Conditions at z=0}
+
+At an interface (say $z = 0$), we require:
+
+\vspace{0.5em}
+\textbf{Four Boundary Conditions:}
+
+\begin{enumerate}
+    \item Continuity of horizontal displacement: $u_x^{(1)} = u_x^{(2)}$
+    \item Continuity of vertical displacement: $u_z^{(1)} = u_z^{(2)}$
+    \item Continuity of shear stress: $\sigma_{xz}^{(1)} = \sigma_{xz}^{(2)}$
+    \item Continuity of normal stress: $\sigma_{zz}^{(1)} = \sigma_{zz}^{(2)}$
+\end{enumerate}
+
+At a free surface ($z = 0$), we require:
+\begin{enumerate}
+    \item $\sigma_{xz} = 0$
+    \item $\sigma_{zz} = 0$
+\end{enumerate}
+
+These conditions, expressed in terms of $\phi$ and $\psi$ using the formulas derived above, lead to the famous Zoeppritz equations for reflection and transmission coefficients. At the welded solid--solid interface, the four continuity equations determine the four unknowns: $A'$, $B_1$, $A_2$, $B_2$.
+
+\section*{6. Detailed Derivation of Boundary Conditions}
+
+\subsection*{Computing Derivatives}
+
+For $\phi_1 = A_1 e^{i(\omega t - k_x x + k_{z\alpha_1}z)} + A' e^{i(\omega t - k_x x - k_{z\alpha_1}z)}$ at $z=0$:
+
+\begin{align}
+\frac{\partial \phi_1}{\partial x}\bigg|_{z=0} &= -ik_x(A_1 + A')e^{i(\omega t - k_x x)}\label{eq:dphi1x}\\
+\frac{\partial \phi_1}{\partial z}\bigg|_{z=0} &= ik_{z\alpha_1}(A_1 - A')e^{i(\omega t - k_x x)}
+\end{align}
+
+For $\psi_1 = B_1 e^{i(\omega t - k_x x - k_{z\beta_1}z)}$ at $z=0$:
+
+\begin{align}
+\frac{\partial \psi_1}{\partial x}\bigg|_{z=0} &= -ik_x B_1 e^{i(\omega t - k_x x)}\\
+\frac{\partial \psi_1}{\partial z}\bigg|_{z=0} &= -ik_{z\beta_1} B_1 e^{i(\omega t - k_x x)}
+\end{align}
+
+Similarly for medium 2 at $z=0$:
+
+\begin{align}
+\phi_2 &= A_2 e^{i(\omega t - k_x x + k_{z\alpha_2} z)}\\
+\psi_2 &= B_2 e^{i(\omega t - k_x x + k_{z\beta_2} z)}
+\end{align}
+
+\begin{align}
+\frac{\partial \phi_2}{\partial x}\bigg|_{z=0} &= -ik_x A_2 e^{i(\omega t - k_x x)}\\
+\frac{\partial \phi_2}{\partial z}\bigg|_{z=0} &= ik_{z\alpha_2} A_2 e^{i(\omega t - k_x x)}
+\end{align}
+
+\begin{align}
+\frac{\partial \psi_2}{\partial x}\bigg|_{z=0} &= -ik_x B_2 e^{i(\omega t - k_x x)}\\
+\frac{\partial \psi_2}{\partial z}\bigg|_{z=0} &= ik_{z\beta_2} B_2 e^{i(\omega t - k_x x)}\label{eq:dpsi2z}
+\end{align}
+
+\subsection*{Boundary Condition 1: Horizontal Displacement}
+
+\begin{equation}
+u_x^{(1)}\big|_{z=0} = u_x^{(2)}\big|_{z=0}
+\end{equation}
+
+\begin{equation}
+\frac{\partial \phi_1}{\partial x} - \frac{\partial \psi_1}{\partial z} \bigg|_{z=0} = \frac{\partial \phi_2}{\partial x} - \frac{\partial \psi_2}{\partial z} \bigg|_{z=0}
+\end{equation}
+
+\begin{equation}
+-ik_x(A_1 + A') - (- ik_{z\beta_1}B_1) = -ik_x A_2 - ik_{z\beta_2}B_2
+\end{equation}
+
+Simplifying:
+
+\begin{equation}
+k_x(A_1 + A') - k_{z\beta_1}B_1 = k_x A_2 + k_{z\beta_2}B_2 \quad
+\end{equation}
+
+Rearrange:
+
+\[
+\fcolorbox{black}{red!50}{$
+\displaystyle k_x \, A' - k_{z\beta_1}B_1 - k_x A_2 - k_{z\beta_2}B_2 = - k_x \, A_1 $}
+\]
+
+\subsection*{Boundary Condition 2: Vertical Displacement}
+
+\begin{equation}
+u_z^{(1)}\big|_{z=0} = u_z^{(2)}\big|_{z=0}
+\end{equation}
+
+\begin{equation}
+\frac{\partial \phi_1}{\partial z} + \frac{\partial \psi_1}{\partial x} \bigg|_{z=0} = \frac{\partial \phi_2}{\partial z} + \frac{\partial \psi_2}{\partial x} \bigg|_{z=0}
+\end{equation}
+
+\begin{equation}
+ik_{z\alpha_1}(A_1 - A') + (- ik_x B_1) = ik_{z\alpha_2}A_2 + (-ik_x B_2)
+\end{equation}
+
+Simplifying:
+
+\begin{equation}
+k_{z\alpha_1}(A_1 - A') - k_x B_1 = k_{z\alpha_2}A_2 - k_x B_2
+\end{equation}
+
+\[\fcolorbox{black}{red!50}{$ \displaystyle - k_{z\alpha_1} A' - k_x B_1 - k_{z\alpha_2}A_2 +  k_x B_2 = -k_{z\alpha_1}A_1$}
+\]
+
+\subsection*{Boundary Condition 3: Shear Stress}
+
+\begin{equation}
+\sigma_{xz}^{(1)}\big|_{z=0} = \sigma_{xz}^{(2)}\big|_{z=0}
+\end{equation}
+
+After computing second derivatives:
+
+\begin{equation}
+\mu_1[2\partial_{xz}\phi_1 + \partial_{xx}\psi_1 - \partial_{zz}\psi_1]_{z=0} = \mu_2[2\partial_{xz}\phi_2 + \partial_{xx}\psi_2 - \partial_{zz}\psi_2]_{z=0}
+\end{equation}
+
+Computing the second and mixed derivatives using equations \ref{eq:dphi1x}--\ref{eq:dpsi2z}:
+
+\begin{align}
+\partial_{xz}\phi_1|_{z=0} &= (-ik_x)(ik_{z\alpha_1})(A_1 - A')e^{i(\omega t - k_x x)} = k_xk_{z\alpha_1}(A_1 - A')e^{i(\omega t - k_x x)}\\
+\partial_{xx}\psi_1|_{z=0} &= (-ik_x)^2 B_1 e^{i(\omega t - k_x x)} = -k_x^2 B_1 e^{i(\omega t - k_x x)}\\
+\partial_{zz}\psi_1|_{z=0} &= (-ik_{z\beta_1})^2 B_1 e^{i(\omega t - k_x x)} = -k_{z\beta_1}^2 B_1 e^{i(\omega t - k_x x)}
+\end{align}
+
+\begin{align}
+\partial_{xz}\phi_2|_{z=0} &= (-ik_x)(ik_{z\alpha_2}) \, A_2 \, e^{i(\omega t - k_x x)} = k_xk_{z\alpha_2}\, A_2 \, e^{i(\omega t - k_x x)} \\
+\partial_{xx}\psi_2|_{z=0} &= (-ik_x)^2 B_2 e^{i(\omega t - k_x x)} = -k_x^2 B_2 e^{i(\omega t - k_x x)}\\
+\partial_{zz}\psi_2|_{z=0} &= (ik_{z\beta_2})^2 B_2 e^{i(\omega t - k_x x)} = -k_{z\beta_2}^2 B_2 e^{i(\omega t - k_x x)}
+\end{align}
+
+Substitute the derivatives and cancel the common terms, this yields:
+
+\begin{equation}
+\boxed{\mu_1[2k_xk_{z\alpha_1}(A_1 - A') + (k_{z\beta_1}^2 - k_x^2)B_1] = \mu_2[2k_xk_{z\alpha_2}A_2 + (k_{z\beta_2}^2 - k_x^2)B_2]}
+\end{equation}
+
+\[
+-2\mu_1k_xk_{z\alpha_1}A' + \mu_1 (k_{z\beta_1}^2 - k_x^2)B_1 - 2 \mu_2 k_x k_{z\alpha_2}A_2 - \mu_2 (k_{z\beta_2}^2 - k_x^2)B_2 = -2\mu_1 k_xk_{z\alpha_1}A_1
+\]
+
+Multiply both sides by -1:
+
+\[\fcolorbox{black}{red!50}{$ \displaystyle 2\mu_1k_xk_{z\alpha_1}A' + \mu_1 (k_x^2 - k_{z\beta_1}^2)B_1 + 2 \mu_2 k_x k_{z\alpha_2}A_2 - \mu_2 (k_x^2 - k_{z\beta_2}^2)B_2 = 2\mu_1 k_xk_{z\alpha_1}A_1$}
+\]
+
+\vspace{0.5em}
+\subsection*{Boundary Condition 4: Normal Stress}
+
+\begin{equation}
+\sigma_{zz1}\big|_{z=0} = \sigma_{zz2}\big|_{z=0}
+\end{equation}
+
+\begin{multline}
+\lambda_1(\partial_{xx}\phi_1 + \partial_{zz}\phi_1) + 2\mu_1(\partial_{zz}\phi_1 + \partial_{xz}\psi_1)\big|_{z=0} \\
+= \lambda_2(\partial_{xx}\phi_2 + \partial_{zz}\phi_2) + 2\mu_2(\partial_{zz}\phi_2 + \partial_{xz}\psi_2)\big|_{z=0}
+\end{multline}
+
+Computing:
+
+\begin{align}
+\partial_{xx}\phi_1|_{z=0} &= -k_x^2(A_1 + A')e^{i(\omega t - k_x x)}\\
+\partial_{zz}\phi_1|_{z=0} &= -k_{z\alpha_1}^2(A_1 + A')e^{i(\omega t - k_x x)}\\
+\partial_{xz}\psi_1|_{z=0} &= -k_xk_{z\beta_1}B_1 e^{i(\omega t - k_x x)}
+\end{align}
+
+\begin{align}
+\partial_{xx}\phi_2|_{z=0} &= -k_x^2 \, A_2 \, e^{i(\omega t - k_x x)}\\
+\partial_{zz}\phi_2|_{z=0} &= -k_{z\alpha_2}^2 \, A_2 \, e^{i(\omega t - k_x x)}\\
+\partial_{xz}\psi_2|_{z=0} &= k_xk_{z\beta_2}B_2 e^{i(\omega t - k_x x)}
+\end{align}
+
+After substitution and simplification:
+
+\begin{multline}
+\lambda_1(-k_x^2 - k_{z\alpha_1}^2)(A_1 + A') + 2\mu_1(-k_{z\alpha_1}^2)(A_1 + A') - 2\mu_1k_xk_{z\beta_1}B_1 \\
+= \lambda_2(-k_x^2 - k_{z\alpha_2}^2)A_2 + 2\mu_2(-k_{z\alpha_2}^2)A_2 + 2\mu_2k_xk_{z\beta_2}B_2
+\end{multline}
+
+This can be rewritten as:
+
+\begin{multline}
+[\lambda_1(k_x^2 + k_{z\alpha_1}^2) + 2\mu_1k_{z\alpha_1}^2] \, (A_1 + A') + 2\mu_1k_xk_{z\beta_1}B_1 \\
+= [\lambda_2(k_x^2 + k_{z\alpha_2}^2) + 2\mu_2k_{z\alpha_2}^2]A_2 - 2\mu_2k_xk_{z\beta_2}B_2
+\end{multline}
+
+\begin{multline}
+\Big[\lambda_1 (k_x^2 + k_{z\alpha_1}^2) + 2\mu_1 k_{z\alpha_1}^2 \Big] A' + 2\mu_1 k_x k_{z\beta_1} B_1 - \Big[\lambda_2 (k_x^2 + k_{z\alpha_2}^2) + 2\mu_2 k_{z\alpha_2}^2 \Big] A_2 + 2\mu_2 k_x k_{z\beta_2} B_2 \\[6pt] = -\Big[\lambda_1 (k_x^2 + k_{z\alpha_1}^2) + 2\mu_1 k_{z\alpha_1}^2 \Big] A_1
+\end{multline}
+
+Let:
+
+\[
+M_1 = \lambda_1(k_x^2 + k_{z\alpha_1}^2) + 2\mu_1k_{z\alpha_1}^2
+\]
+
+\[
+M_2 = \lambda_2(k_x^2 + k_{z\alpha_2}^2) + 2\mu_2 k_{z\alpha_2}^2
+\]
+
+Using $\lambda_m = \rho_m\alpha_m^2 - 2\mu_m$, $\mu_m = \rho_m\beta_m^2$ and $k_x^2 + k_{z\alpha_m}^2 = \omega^2/\alpha_m^2$, these simplify to the useful closed form
+
+\[
+M_m = \rho_m\omega^2 - 2\mu_m k_x^2 = \mu_m\left(k_{z\beta_m}^2 - k_x^2\right), \qquad m = 1, 2.
+\]
+
+\[
+\fcolorbox{black}{red!50}{$ \displaystyle M_1 A' + 2\mu_1 k_x k_{z\beta_1} B_1 - M_2 A_2 + 2\mu_2 k_x k_{z\beta_2} B_2 = - M_1 A_1$}
+\]
+
+\subsection*{Matrix Form (Zoeppritz System)}
+
+Collecting the four equations from the boundary conditions into matrix form, \( \mathbf{M} \, x = \mathbf{b}\), where \(\mathbf{b}\) is the right-hand vector containing the incident-wave terms (proportional to \(A_1\)). Explicitly the coefficient matrix (rows are eqns from the BCs, columns unknowns \([A',B_1,A_2,B_2]\)) is:
+
+\[
+\begin{pmatrix}
+k_x & -k_{z\beta1} & -k_x & -k_{z\beta2}\\[6pt]
+- k_{z\alpha1} & -k_x & -k_{z\alpha2} & k_x\\[6pt]
+2\mu_1 k_x k_{z\alpha1} & \mu_1(k_x^2 - k_{z\beta_1}^2) & 2\mu_2 k_x k_{z\alpha2} & -\mu_2(k_x^2 - k_{z\beta_2}^2)\\[6pt]
+M_1 & 2\mu_1 k_x k_{z\beta1} & -M_2 & 2\mu_2 k_x k_{z\beta2}
+\end{pmatrix}
+\begin{pmatrix}
+A' \\[4pt] B_1 \\[4pt] A_2 \\[4pt] B_2
+\end{pmatrix}
+=
+\begin{pmatrix}
+- k_x A_1 \\[4pt]
+- k_{z\alpha1} A_1 \\[4pt]
+2\mu_1 k_x k_{z\alpha1} A_1 \\[4pt]
+- M_1 A_1
+\end{pmatrix}
+\]
+
+Divide the entire system by $A_1$:
+
+\[\boxed{
+\begin{pmatrix}
+k_x & -k_{z\beta1} & -k_x & -k_{z\beta2}\\[6pt]
+- k_{z\alpha1} & -k_x & -k_{z\alpha2} & k_x\\[6pt]
+2\mu_1 k_x k_{z\alpha1} & \mu_1(k_x^2 - k_{z\beta_1}^2) & 2\mu_2 k_x k_{z\alpha2} & -\mu_2(k_x^2 - k_{z\beta_2}^2)\\[6pt]
+M_1 & 2\mu_1 k_x k_{z\beta1} & -M_2 & 2\mu_2 k_x k_{z\beta2}
+\end{pmatrix}
+\begin{pmatrix}
+R_{PP} \\[4pt] R_{PS} \\[4pt] T_{PP} \\[4pt] T_{PS}
+\end{pmatrix}
+=
+\begin{pmatrix}
+- k_x \\[4pt]
+- k_{z\alpha1}  \\[4pt]
+2\mu_1 k_x k_{z\alpha1}  \\[4pt]
+- M_1
+\end{pmatrix}}
+\]
+
+Where:
+
+\[
+M_1 = \lambda_1(k_x^2 + k_{z\alpha_1}^2) + 2\mu_1k_{z\alpha_1}^2
+\]
+
+\[
+M_2 = \lambda_2(k_x^2 + k_{z\alpha_2}^2) + 2\mu_2 k_{z\alpha_2}^2
+\]
+
+The reflection and transmission coefficients are therefore:
+
+\[
+R_{PP} = \frac{A'}{A_1}, \qquad
+R_{PS} = \frac{B_1}{A_1}, \qquad
+T_{PP} = \frac{A_2}{A_1}, \qquad
+T_{PS} = \frac{B_2}{A_1}.
+\]
+
+This 4$\times$4 linear system is the general \textbf{Zoeppritz equation} for a P-wave incident
+on a plane elastic interface. Solving for RC and TC gives:
+
+\[
+\begin{pmatrix}
+R_{PP} \\[4pt] R_{PS} \\[4pt] T_{PP} \\[4pt] T_{PS}
+\end{pmatrix}
+= \mathbf{M}^{-1} \mathbf{b}.
+\]
+
+Where:
+
+\[
+\mathbf{M} = \begin{pmatrix}
+k_x & -k_{z\beta1} & -k_x & -k_{z\beta2}\\[6pt]
+- k_{z\alpha1} & -k_x & -k_{z\alpha2} & k_x\\[6pt]
+2\mu_1 k_x k_{z\alpha1} & \mu_1(k_x^2 - k_{z\beta_1}^2) & 2\mu_2 k_x k_{z\alpha2} & -\mu_2(k_x^2 - k_{z\beta_2}^2)\\[6pt]
+M_1 & 2\mu_1 k_x k_{z\beta1} & -M_2 & 2\mu_2 k_x k_{z\beta2}
+\end{pmatrix}
+\]
+
+\[
+\mathbf{b} =
+\begin{pmatrix}
+- k_x \\[4pt]
+- k_{z\alpha1}  \\[4pt]
+2\mu_1 k_x k_{z\alpha1}  \\[4pt]
+- M_1
+\end{pmatrix}
+\]
+
+The Zoeppritz system of equations above, in its potential-based form, can be transformed into the more compact form presented in the classical book by Aki and Richards. Note that the coefficients defined here are ratios of \textit{potential} amplitudes. Since the displacement amplitude of a plane wave is $(\omega/v)$ times its potential amplitude, the displacement-amplitude coefficients tabulated by Aki and Richards differ by velocity-ratio factors, e.g. $R_{PS}^{\mathrm{disp}} = (\alpha_1/\beta_1)\,R_{PS}$ and $T_{PP}^{\mathrm{disp}} = (\alpha_1/\alpha_2)\,T_{PP}$. This transformation is carried out explicitly below. In particular, $T_{PS}^{\mathrm{disp}}=(\alpha_1/\beta_2)T_{PS}$. The real velocity ratios describe signed polarization amplitudes for propagating waves. For evanescent waves they define analytic scalar coefficients, not Euclidean displacement norms; the polarization is complex. SV signs depend on the stated curl convention.
+
+\subsection*{Generalized Trigonometric Form (Angles, $V_P$, $V_S$)}
+
+Three steps convert the wavenumber-domain matrix into the classical angle-domain form.
+
+\vspace{0.5em}
+\textbf{Step 1: Snell substitutions.} Every wavenumber is $\omega$ times a slowness:
+
+\[
+k_x = \frac{\omega\sin i_1}{\alpha_1} = \frac{\omega\sin j_1}{\beta_1} = \frac{\omega\sin i_2}{\alpha_2} = \frac{\omega\sin j_2}{\beta_2}, \qquad
+k_{z\alpha_m} = \frac{\omega\cos i_m}{\alpha_m}, \qquad k_{z\beta_m} = \frac{\omega\cos j_m}{\beta_m}
+\]
+
+Crucially, Snell's law lets us express $k_x$ in each \textit{column} of the matrix through the angle of that column's own wave (e.g. $k_x = \omega\sin j_2/\beta_2$ in the $T_{PS}$ column).
+
+\vspace{0.5em}
+\textbf{Step 2: Trigonometric identities.} Using $\mu = \rho\beta^2$ and the double-angle identities, each matrix entry collapses (per medium, with $i$ the P angle and $j$ the SV angle):
+
+\begin{align}
+2\mu k_x k_{z\alpha} &= 2\rho\beta^2\,\frac{\omega^2}{\alpha^2}\sin i\cos i = \rho\omega^2\,\frac{\beta^2}{\alpha^2}\sin 2i\\
+2\mu k_x k_{z\beta} &= 2\rho\beta^2\,\frac{\omega^2}{\beta^2}\sin j\cos j = \rho\omega^2\sin 2j\\
+\mu\left(k_x^2 - k_{z\beta}^2\right) &= \rho\omega^2\left(\sin^2 j - \cos^2 j\right) = -\rho\omega^2\cos 2j\\
+M &= \mu\left(k_{z\beta}^2 - k_x^2\right) = \rho\omega^2\cos 2j
+\end{align}
+
+where the last line uses the closed form $M_m = \mu_m(k_{z\beta_m}^2 - k_x^2)$ derived above.
+
+\vspace{0.5em}
+\textbf{Step 3: Rescale to displacement amplitudes.} Substituting
+
+\[
+R_{PP} = \tilde{R}_{PP}, \qquad R_{PS} = \frac{\beta_1}{\alpha_1}\tilde{R}_{PS}, \qquad T_{PP} = \frac{\alpha_2}{\alpha_1}\tilde{T}_{PP}, \qquad T_{PS} = \frac{\beta_2}{\alpha_1}\tilde{T}_{PS}
+\]
+
+and then multiplying rows 1--2 by $\alpha_1/\omega$ and rows 3--4 by $\alpha_1/\omega^2$, every power of $\omega$ cancels --- confirming that the R/T coefficients are frequency-independent. The result is the \textbf{generalized trigonometric Zoeppritz system}:
+\begingroup
+\setlength{\arraycolsep}{4pt}
+
+\[
+\boxed{
+\begin{pmatrix}
+\sin i_1 & -\cos j_1 & -\sin i_2 & -\cos j_2\\[6pt]
+-\cos i_1 & -\sin j_1 & -\cos i_2 & \sin j_2\\[6pt]
+\rho_1\dfrac{\beta_1^2}{\alpha_1}\sin 2i_1 & -\rho_1\beta_1\cos 2j_1 & \rho_2\dfrac{\beta_2^2}{\alpha_2}\sin 2i_2 & \rho_2\beta_2\cos 2j_2\\[8pt]
+\rho_1\alpha_1\cos 2j_1 & \rho_1\beta_1\sin 2j_1 & -\rho_2\alpha_2\cos 2j_2 & \rho_2\beta_2\sin 2j_2
+\end{pmatrix}
+\begin{pmatrix}
+\tilde{R}_{PP}\\[4pt] \tilde{R}_{PS}\\[4pt] \tilde{T}_{PP}\\[4pt] \tilde{T}_{PS}
+\end{pmatrix}
+=
+\begin{pmatrix}
+-\sin i_1\\[4pt] -\cos i_1\\[4pt] \rho_1\dfrac{\beta_1^2}{\alpha_1}\sin 2i_1\\[8pt] -\rho_1\alpha_1\cos 2j_1
+\end{pmatrix}}
+\]
+
+\endgroup
+
+The four rows are, in order: continuity of $u_x$, of $u_z$, of $\sigma_{xz}$, and of $\sigma_{zz}$. This is the classical Zoeppritz system in terms of angles, $V_P$ ($\alpha$), $V_S$ ($\beta$), and densities --- up to the sign conventions for the positive displacement directions of each wave, which differ among textbooks. Beyond a critical angle use $\cos\theta=v k_z/\omega$, with the negative imaginary outgoing branch specified in Section 2. The coefficients then become complex.
+
+\vspace{0.5em}
+\textbf{Consistency check: normal incidence.} At $i_1 = j_1 = i_2 = j_2 = 0$ the system decouples:
+
+\begin{itemize}
+    \item Row 1: $-\tilde{R}_{PS} - \tilde{T}_{PS} = 0$
+    \item Row 3: $-\rho_1\beta_1\tilde{R}_{PS} + \rho_2\beta_2\tilde{T}_{PS} = 0$ \quad $\Rightarrow$ \quad $\tilde{R}_{PS} = \tilde{T}_{PS} = 0$ (no mode conversion)
+    \item Row 2: $\tilde{R}_{PP} + \tilde{T}_{PP} = 1$
+    \item Row 4: $\rho_1\alpha_1\tilde{R}_{PP} - \rho_2\alpha_2\tilde{T}_{PP} = -\rho_1\alpha_1$
+\end{itemize}
+
+Solving the last two equations with $Z_m = \rho_m\alpha_m$:
+
+\[
+\boxed{\tilde{R}_{PP}\Big|_{i_1 = 0} = \frac{Z_2 - Z_1}{Z_2 + Z_1}, \qquad \tilde{T}_{PP}\Big|_{i_1 = 0} = \frac{2Z_1}{Z_1 + Z_2}}
+\]
+
+which are the normal-incidence impedance formulas in this polarization convention. A negative $R_{PP}$ refers to the scalar coefficient; the reflected P polarization reverses its vertical direction. Thus at a free surface $R_P=-1$ produces vertical displacement doubling, rather than cancellation.
+
+\subsection*{Normal energy flux and numerical validation}
+For a propagating wave with signed displacement amplitude $U$, its time-averaged outgoing normal flux magnitude is
+\[
+\langle J_n\rangle=\tfrac12\rho\omega^2 v\,\operatorname{Re}(\cos\theta)\,|U|^2.
+\]
+Equivalently, for potential amplitude $A$ and $q=k_z/\omega$ it is $\tfrac12\rho\omega^4\operatorname{Re}(q)|A|^2$. Dividing by the incident flux gives
+\[
+E_m=|C_m^{\mathrm{disp}}|^2
+\frac{\rho_m v_m\operatorname{Re}(\cos\theta_m)}{\rho_1\alpha_1\cos i_1},
+\qquad \sum_{m\in\{RP,RS,TP,TS\}}E_m=1.
+\]
+An evanescent scattered mode has zero normal energy flux even when its amplitude is nonzero. A small energy residual is necessary, but cannot detect every error: conjugating all coefficients leaves the fluxes unchanged while reversing the radiation branch. Check the four boundary conditions, normal-incidence and identical-media limits, and spatial decay independently. Exactly grazing incidence is excluded from normalized-flux calculations because the incident normal flux is zero. Near critical angles and grazing incidence, numerical conditioning merits additional care.
+
+The notation $\mathbf M^{-1}\mathbf b$ above is formal. Numerically, nondimensionalize, equilibrate the equations, and solve $\mathbf M\mathbf x=\mathbf b$ directly rather than forming an inverse.
+
+\vspace{0.5cm}
+\section*{7. Free-Surface Reflection (Incident P)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{free_surface.png}
+    \caption{P-SV R/T Coefficients at Earth Surface}
+    \label{fig:Free Surface}
+\end{figure}
+
+The free surface approximates the Earth--air boundary by neglecting atmospheric traction: medium 2 is treated as a vacuum. This simplifies the problem because there are no transmitted waves and the boundary conditions become \textbf{stress-free}.
+
+\vspace{0.5cm}
+At Earth's surface, the boundary conditions simplify to \textbf{stress-free conditions}:
+
+\begin{equation}
+\sigma_{xz}\big|_{z=0} = 0, \quad \sigma_{zz}\big|_{z=0} = 0
+\end{equation}
+
+This gives us two equations for two unknowns ($A'$, $B_1$):
+
+\vspace{0.5cm}
+\textbf{Free Surface Boundary Conditions}
+
+\begin{itemize}
+    \item Medium 1: Elastic solid with parameters $\alpha, \beta, \rho, \lambda, \mu$
+    \item Medium 2: Vacuum ($z < 0$, the transmission side in the sign convention of Section 2). As drawn in Figure \ref{fig:Free Surface}, $z$ is taken positive downward: the solid halfspace occupies $z > 0$, the vacuum lies above the surface, and the incident P-wave $A_1$ travels upward (the $-z$ direction) toward the surface.
+    \item Boundary conditions at $z=0$: $\sigma_{zz} = 0$ and $\sigma_{xz} = 0$
+\end{itemize}
+
+\subsection*{Shear Stress = 0}
+
+From \textbf{Boundary Condition 3} with medium 2 absent:
+
+\begin{equation}
+\mu[2k_xk_{z\alpha}(A_1 - A') + (k_{z\beta}^2 - k_x^2)B_1] = 0
+\end{equation}
+
+\begin{equation}
+2k_xk_{z\alpha}(A_1 - A') + (k_{z\beta}^2 - k_x^2)B_1 = 0
+\end{equation}
+
+For $k_x\ne0$, dividing by $k_x^2$ (normal incidence is recovered by a limit):
+\begin{equation}
+2\frac{k_{z\alpha}}{k_x}(A_1 - A') + \left(\frac{k_{z\beta}^2}{k_x^2} - 1\right)B_1 = 0
+\end{equation}
+
+Defining:
+
+\[
+\boxed{r_\alpha = \frac{k_{z\alpha}}{k_x} = \cot i_\alpha \quad \text{and} \quad r_\beta = \frac{k_{z\beta}}{k_x} = \cot i_\beta}
+\]
+
+\vspace{0.5cm}
+Note that $\frac{k_{z\beta}^2}{k_x^2} = r_\beta^2$, so:
+
+\begin{equation}\label{eq:fs-shear}
+\boxed{2r_\alpha(A_1 - A') + (r_\beta^2 - 1)B_1 = 0}
+\end{equation}
+
+\subsection*{Normal Stress = 0}
+
+From \textbf{Boundary Condition 4} with medium 2 absent:
+
+\[
+\lambda(k_x^2 + k_{z\alpha}^2)(A_1 + A') + 2\mu (k_{z\alpha}^2)(A_1 + A') + 2\mu k_xk_{z\beta}B_1 = 0
+\]
+
+\begin{equation}
+[\lambda(k_x^2 + k_{z\alpha}^2) + 2\mu k_{z\alpha}^2](A_1 + A') + 2\mu k_x k_{z\beta}B_1 = 0
+\end{equation}
+
+We can rewrite:
+
+\begin{equation}
+[\lambda(k_x^2 + k_{z\alpha}^2) + 2\mu k_{z\alpha}^2](A_1 + A') = -2\mu k_x k_{z\beta}B_1
+\end{equation}
+
+For $k_x\ne0$, dividing by $k_x^2$ (normal incidence is recovered by a limit):
+
+\begin{equation}
+\left[\lambda\left(1 + \frac{k_{z\alpha}^2}{k_x^2}\right) + 2\mu \frac{k_{z\alpha}^2}{k_x^2}\right](A_1 + A') = -2\mu \frac{k_{z\beta}}{k_x}B_1
+\end{equation}
+
+\begin{equation}
+[\lambda(1 + r_\alpha^2) + 2\mu r_\alpha^2](A_1 + A') = -2\mu r_\beta B_1
+\end{equation}
+
+This can be rewritten as:
+
+\[
+\lambda(1 + r_\alpha^2)(A_1 + A') + 2\mu r_\alpha^2(A_1 + A') + 2\mu r_\beta B_1 = 0
+\]
+
+\begin{equation}\label{eq:fs-normal}
+\boxed{\lambda(1 + r_\alpha^2)(A_1 + A') + 2\mu \left( r_\alpha^2(A_1 + A') +  r_\beta B_1 \right) = 0}
+\end{equation}
+
+\subsection*{Solving for Reflection Coefficients}
+
+\textbf{System of Equations}
+
+From Equation~\ref{eq:fs-shear}:
+
+\[2r_\alpha(A_1 - A') + (r_\beta^2 - 1)B_1 = 0\]
+
+\begin{equation}\label{eq:fs-D}
+\boxed{A_1 - A' = -\frac{(r_\beta^2 - 1)}{2r_\alpha}B_1 = \frac{(1 - r_\beta^2)}{2r_\alpha}B_1}
+\end{equation}
+
+From Equation~\ref{eq:fs-normal}:
+
+\[
+\lambda(1 + r_\alpha^2)(A_1 + A') + 2\mu \left( r_\alpha^2(A_1 + A') +  r_\beta B_1 \right) = 0
+\]
+
+\[
+\left[\lambda(1 + r_\alpha^2) + 2\mu r_\alpha^2 \right] \, (A_1 + A') = -2\mu r_\beta B_1
+\]
+
+\begin{equation}\label{eq:fs-S}
+    \boxed{A_1 + A' = \frac{-2\mu r_\beta B_1}{\lambda(1 + r_\alpha^2) + 2\mu r_\alpha^2}}
+\end{equation}
+
+\vspace{0.5cm}
+
+\textbf{Solving by Elimination Method}
+
+\vspace{0.5em}
+Let:
+
+\begin{align}
+S &= A_1 + A' \quad \text{(sum)}\\
+D &= A_1 - A' \quad \text{(difference)}
+\end{align}
+
+Then: $A_1 = (S + D)/2$ and $A' = (S - D)/2$
+
+From Eq.~\ref{eq:fs-D}:
+
+\begin{equation}
+D = \frac{(1 - r_\beta^2)}{2r_\alpha}B_1
+\end{equation}
+
+From Eq.~\ref{eq:fs-S}:
+
+\begin{equation}
+S = -\frac{2\mu r_\beta}{\lambda(1 + r_\alpha^2) + 2\mu r_\alpha^2}B_1
+\end{equation}
+
+Therefore:
+
+\begin{align}
+A_1 &= \frac{1}{2}\left[\frac{(1 - r_\beta^2)}{2r_\alpha} - \frac{2\mu r_\beta}{\lambda(1 + r_\alpha^2) + 2\mu r_\alpha^2}\right]B_1\\
+A' &= \frac{1}{2}\left[-\frac{2\mu r_\beta}{\lambda(1 + r_\alpha^2) + 2\mu r_\alpha^2} - \frac{(1 - r_\beta^2)}{2r_\alpha}\right]B_1
+\end{align}
+
+\subsubsection*{Key Identity}
+
+The denominator combination $\lambda(1 + r_\alpha^2) + 2\mu r_\alpha^2$ simplifies to a single term. Multiplying by $k_x^2$ and using $k_x^2 + k_{z\alpha}^2 = k_\alpha^2 = \omega^2/\alpha^2$, $\lambda = \rho\alpha^2 - 2\mu$, and $\mu = \rho\beta^2$ (so that $\rho\omega^2 = \mu k_\beta^2$ with $k_\beta^2 = k_x^2 + k_{z\beta}^2$):
+
+\begin{align}
+\lambda k_\alpha^2 + 2\mu k_{z\alpha}^2 &= \rho\omega^2 - 2\mu k_\alpha^2 + 2\mu k_{z\alpha}^2 = \rho\omega^2 - 2\mu k_x^2 \nonumber\\
+&= \mu(k_\beta^2 - 2k_x^2) = \mu(k_{z\beta}^2 - k_x^2)
+\end{align}
+
+For $k_x\ne0$, dividing by $k_x^2$ (normal incidence is recovered by a limit):
+
+\begin{equation}
+\boxed{\lambda(1 + r_\alpha^2) + 2\mu r_\alpha^2 = \mu(r_\beta^2 - 1)}
+\end{equation}
+
+so that
+
+\begin{equation}
+S = -\frac{2r_\beta}{r_\beta^2 - 1}B_1
+\end{equation}
+
+\subsubsection*{Final Expressions}
+
+Since $A_1 = (S+D)/2$ and $A' = (S-D)/2$, the coefficients are $R_P = A'/A_1 = (S-D)/(S+D)$ and $R_{SV} = B_1/A_1 = 2B_1/(S+D)$. Explicitly, putting $S$ and $D$ over the common denominator $2r_\alpha(r_\beta^2 - 1)$:
+
+\begin{align}
+S + D &= -\left[\frac{2r_\beta}{r_\beta^2 - 1} + \frac{r_\beta^2 - 1}{2r_\alpha}\right]B_1 = -\,\frac{4r_\alpha r_\beta + (r_\beta^2 - 1)^2}{2r_\alpha(r_\beta^2 - 1)}\,B_1\\
+S - D &= -\left[\frac{2r_\beta}{r_\beta^2 - 1} - \frac{r_\beta^2 - 1}{2r_\alpha}\right]B_1 = -\,\frac{4r_\alpha r_\beta - (r_\beta^2 - 1)^2}{2r_\alpha(r_\beta^2 - 1)}\,B_1
+\end{align}
+
+In the ratios, the common factor $-B_1/[2r_\alpha(r_\beta^2 - 1)]$ cancels, and the reflection coefficients follow:
+
+\vspace{0.5cm}
+\textbf{P-to-P Reflection Coefficient:}
+
+\begin{equation}
+\boxed{R_P = \frac{A'}{A_1} = \frac{4r_\alpha r_\beta - (r_\beta^2 - 1)^2}{4r_\alpha r_\beta + (r_\beta^2 - 1)^2}}
+\end{equation}
+
+\vspace{0.5cm}
+\textbf{P-to-SV Conversion Coefficient:}
+
+\begin{equation}
+\boxed{R_{SV} = \frac{B_1}{A_1} = \frac{4r_\alpha(1 - r_\beta^2)}{4r_\alpha r_\beta + (r_\beta^2 - 1)^2}}
+\end{equation}
+
+A form suitable for numerical evaluation, including normal incidence, follows by multiplying numerator and denominator by $p^4$, with $p=\sin i_\alpha/\alpha$, $q_\alpha=\cos i_\alpha/\alpha$, $q_\beta=\sqrt{\beta^{-2}-p^2}$, and $d=\beta^{-2}-2p^2$:
+\begin{align}
+D_0&=d^2+4p^2q_\alpha q_\beta,\\
+R_P&=\frac{4p^2q_\alpha q_\beta-d^2}{D_0},&
+R_{SV}&=-\frac{4p q_\alpha d}{D_0}.
+\end{align}
+The direct slowness-form traction system is
+\[
+\begin{pmatrix}
+-2p q_\alpha & d\\
+d & 2p q_\beta
+\end{pmatrix}
+\begin{pmatrix}R_P\\ R_{SV}\end{pmatrix}
+=\begin{pmatrix}-2p q_\alpha\\-d\end{pmatrix}.
+\]
+Its determinant is $-D_0$. For $0<i_\alpha<90^\circ$, $q_\alpha>0$ and $q_\beta>0$, so $D_0=d^2+4p^2q_\alpha q_\beta>0$. At normal incidence, $p=0$ and $D_0=\beta^{-4}>0$. Thus the coefficients above solve the two traction equations uniquely throughout the stated domain.
+
+The cotangent elimination requires nonzero $r_\alpha$, $r_\beta^2-1$, and the common factor that is cancelled. At their zeros, use the two traction equations or the continuous slowness form. In particular, $d=0$ gives $R_P=1$, $R_{SV}=0$ without a singularity. Density cancels, so the free surface is imposed through zero traction rather than a zero-density solid in the welded-interface system.
+
+In the cotangent form:
+\begin{align}
+r_\alpha &= \frac{k_{z\alpha}}{k_x} = \cot i_\alpha = \frac{\cos i_\alpha}{\sin i_\alpha}\\
+r_\beta &= \frac{k_{z\beta}}{k_x} = \cot i_\beta = \frac{\cos i_\beta}{\sin i_\beta}
+\end{align}
+
+Note: The angles $i_\alpha$ and $i_\beta$ are measured from the vertical (normal to the surface); they are the angles labeled $i$ and $j$ in Figure \ref{fig:Free Surface}.
+
+\vspace{0.5em}
+Remember the relations:
+
+\begin{itemize}
+    \item $\lambda + 2\mu = \rho\alpha^2$
+    \item $\mu = \rho\beta^2$
+    \item $k_x^2 + k_{z\alpha}^2 = \omega^2/\alpha^2 = k_\alpha^2$
+\end{itemize}
+
+\section*{8. Physical Interpretation}
+
+\textbf{Key Features}
+
+\begin{enumerate}
+    \item \textbf{Mode Conversion}: P incidence generally produces reflected P and SV waves; either coefficient can vanish at special angles. SH incidence remains decoupled under the stated isotropic planar assumptions.
+
+    \item \textbf{No Critical Angle for Incident P}: Because $\beta < \alpha$, Snell's law gives $\sin i_\beta = (\beta/\alpha)\sin i_\alpha < 1$ for every incidence angle, so the reflected SV wave is always homogeneous. A critical angle at the free surface exists only for an \textit{incident SV} wave: beyond $j_c = \sin^{-1}(\beta/\alpha)$ the reflected P wave becomes inhomogeneous (evanescent).
+
+    \item \textbf{Amplitude Behavior}:
+    \begin{itemize}
+        \item At normal incidence ($i=0$): $r_\alpha \to \infty$, $r_\beta \to \infty$, giving $R_P = -1$, $R_{SV} = 0$
+        \item At grazing incidence ($i \to 90^\circ$): $r_\alpha \to 0$ while $r_\beta \to \sqrt{\alpha^2/\beta^2 - 1}$ (finite, since $\sin i_\beta \to \beta/\alpha < 1$), giving $R_P\to-1$, $R_{SV}\to0$ when $\alpha^2\ne2\beta^2$. For $\lambda=0$ ($\alpha^2=2\beta^2$), the slowness form instead gives $R_P\to+1$, $R_{SV}\to0$
+        \item Maximum P-to-SV conversion occurs at intermediate angles
+    \end{itemize}
+
+    \item \textbf{Energy Conservation}: since $R_P$ and $R_{SV}$ are \textit{potential}-amplitude ratios and displacement amplitudes scale as $(\omega/v)\times$(potential amplitude), the vertical energy-flux balance reads
+    \begin{equation}
+    |R_P|^2 + |R_{SV}|^2 \, \frac{\alpha \cos i_\beta}{\beta \cos i_\alpha} = 1
+    \end{equation}
+    For displacement-amplitude coefficients ($\tilde{R}_{SV} = (\alpha/\beta)R_{SV}$) the factor becomes $\dfrac{I_\beta \cos i_\beta}{I_\alpha \cos i_\alpha}$, where $I = \rho v$ is the impedance ($I_\alpha = \rho\alpha$, $I_\beta = \rho\beta$).
+\end{enumerate}
+
+For an explicit energy check, let $C=4p^2q_\alpha q_\beta$. The coefficients are real for incident P at the free surface, and
+\[
+R_P^2+\frac{q_\beta}{q_\alpha}R_{SV}^2
+=\frac{(C-d^2)^2+4Cd^2}{(C+d^2)^2}=1,
+\qquad
+\frac{q_\beta}{q_\alpha}=\frac{\alpha\cos i_\beta}{\beta\cos i_\alpha}.
+\]
+
+\textbf{Special Values}
+
+At normal incidence ($i_\alpha = 0$, i.e., $k_x \to 0$ so $r_\alpha, r_\beta \to \infty$ with $r_\alpha/r_\beta \to \beta/\alpha$; the $(r_\beta^2-1)^2$ term dominates), taking the limit of the closed-form expressions:
+\begin{align}
+R_P(0) &= -1 \quad \text{(potential coefficient; vertical displacement doubles)}\\
+R_{SV}(0) &= 0 \quad \text{(no mode conversion)}
+\end{align}
+
+There is no critical angle for an incident P wave at the free surface: since $\beta < \alpha$, $\sin i_\beta = (\beta/\alpha)\sin i_\alpha < 1$ for all $i_\alpha$, so the reflected SV wave never grazes the surface and $r_\beta$ never vanishes (its minimum value is $\sqrt{\alpha^2/\beta^2 - 1}$, reached at grazing P incidence). The angle of maximum conversion depends on $\alpha/\beta$ and on whether conversion means potential amplitude, displacement amplitude, or normal energy flux. The amplitude maximum and the flux maximum need not occur at the same angle; no universal peak angle applies.
+
+\section*{9. Shuey's Approximation (Linearized AVO)}
+
+\subsection*{First-order expansion of the exact boundary system}
+Fix a real horizontal slowness $p$ away from critical and grazing incidence. Let $\alpha,\beta,\rho$ denote arithmetic mean properties and introduce a small parameter $\varepsilon$ with real relative-contrast coefficients $c_\alpha,c_\beta,c_\rho$:
+\begin{align*}
+\alpha_{1,2}&=\alpha(1\mp\varepsilon c_\alpha/2),\\
+\beta_{1,2}&=\beta(1\mp\varepsilon c_\beta/2),\\
+\rho_{1,2}&=\rho(1\mp\varepsilon c_\rho/2).
+\end{align*}
+The upper sign is medium 1, and $\Delta\alpha/\alpha=\varepsilon c_\alpha$, with analogous identities for $\beta$ and $\rho$. Put $q_\alpha=\sqrt{\alpha^{-2}-p^2}>0$ and $q_\beta=\sqrt{\beta^{-2}-p^2}>0$. Their first-order perturbations are
+\begin{align*}
+q_{\alpha,1,2}&=q_\alpha\pm
+\frac{\varepsilon c_\alpha}{2\alpha^2q_\alpha}+O(\varepsilon^2),\\
+q_{\beta,1,2}&=q_\beta\pm
+\frac{\varepsilon c_\beta}{2\beta^2q_\beta}+O(\varepsilon^2),\\
+\mu_{1,2}&=\rho\beta^2\left[1\mp\varepsilon(c_\rho/2+c_\beta)\right]
++O(\varepsilon^2).
+\end{align*}
+Use the potential matrix from Section 6 with $\omega=1$, so $k_x=p$ and $k_z=q$. At zero contrast its solution is $\mathbf x_0=(0,0,1,0)^T$. Writing $\mathbf x=\mathbf x_0+\varepsilon\mathbf x_1+O(\varepsilon^2)$ and differentiating $\mathbf M(\varepsilon)\mathbf x(\varepsilon)=\mathbf b(\varepsilon)$ gives
+\[
+\mathbf M_0\mathbf x_1
+=\left.\frac{d\mathbf b}{d\varepsilon}\right|_0
+-\left.\frac{d\mathbf M}{d\varepsilon}\right|_0\mathbf x_0.
+\]
+Solving these four first-order equations for the reflected P component yields
+\[
+(\mathbf x_1)_1=
+\frac{c_\alpha}{2\alpha^2q_\alpha^2}
++\frac12(1-4p^2\beta^2)c_\rho
+-4p^2\beta^2c_\beta.
+\]
+With $\cos\theta_0=\alpha q_\alpha$ and $\sin\theta_0=\alpha p$, multiplication by $\varepsilon$ gives the first-order Aki--Richards reflectivity. Symmetric property perturbations give $(i_1+i_2)/2=\theta_0+O(\varepsilon^2)$, so the average-angle form below has the same first-order expansion.
+
+\subsection*{Average-angle form and Shuey rearrangement}
+
+
+For small contrasts across the interface ($|\Delta\alpha|/\alpha, \, |\Delta\beta|/\beta, \, |\Delta\rho|/\rho \ll 1$) and pre-critical angles, linearizing the exact Zoeppritz solution for $R_{PP}$ gives the \textbf{Aki--Richards approximation}:
+
+\begin{equation}
+R(\theta) \approx \frac{1}{2}\left(1 - 4\bar p^2\beta^2\right)\frac{\Delta\rho}{\rho} + \frac{1}{2\cos^2\theta}\frac{\Delta\alpha}{\alpha} - 4\bar p^2\beta^2\,\frac{\Delta\beta}{\beta}, \qquad \bar p = \frac{\sin\theta}{\alpha}
+\end{equation}
+
+Substituting $4\bar p^2\beta^2 = 4\dfrac{\beta^2}{\alpha^2}\sin^2\theta$ and
+
+\[
+\frac{1}{2\cos^2\theta} = \frac{1}{2}\left(1 + \tan^2\theta\right) = \frac{1}{2} + \frac{1}{2}\sin^2\theta + \frac{1}{2}\left(\tan^2\theta - \sin^2\theta\right),
+\]
+
+then collecting the terms in $1$, $\sin^2\theta$, and $(\tan^2\theta - \sin^2\theta)$, yields \textbf{Shuey's three-term form}:
+
+\begin{equation}
+\boxed{R_{\mathrm{lin}}(\theta) = R_0 + G\sin^2\theta + F(\tan^2\theta - \sin^2\theta)}
+\end{equation}
+
+where:
+
+\textbf{Intercept (first-order normal-incidence reflectivity):}
+\begin{equation}
+R_0 = \frac{1}{2}\left(\frac{\Delta\rho}{\rho} + \frac{\Delta\alpha}{\alpha}\right)
+\end{equation}
+
+\textbf{Gradient (AVO slope):}
+\begin{equation}
+G = \frac{\Delta\alpha}{2\alpha} - \frac{2\beta^2}{\alpha^2}\left(\frac{\Delta\rho}{\rho} + \frac{2\Delta\beta}{\beta}\right)
+\end{equation}
+
+\textbf{Large-angle term:}
+\begin{equation}
+F = \frac{\Delta\alpha}{2\alpha}
+\end{equation}
+
+Here:
+\begin{itemize}
+    \item $\Delta\rho = \rho_2 - \rho_1$, $\Delta\alpha = \alpha_2 - \alpha_1$, $\Delta\beta = \beta_2 - \beta_1$
+    \item $\rho = (\rho_1 + \rho_2)/2$, $\alpha = (\alpha_1 + \alpha_2)/2$, $\beta = (\beta_1 + \beta_2)/2$
+    \item $\theta=(i_1+i_2)/2$ is the average P-wave incidence and transmission angle
+\end{itemize}
+
+Here $\theta=(i_1+i_2)/2$, with $\sin i_2=(\alpha_2/\alpha_1)\sin i_1$. The effective $\bar p=\sin\theta/\alpha$ is an average-medium parameter and is not generally the exact Snell parameter $p=\sin i_1/\alpha_1$. With this same convention throughout, Aki--Richards and three-term Shuey are algebraically equal. Another common Aki--Richards implementation retains the exact ray parameter in some terms; its finite-contrast values can differ at higher order. Do not mix those conventions when checking this rearrangement. The intercept $R_0$ approximates, rather than exactly equals, $(Z_2-Z_1)/(Z_2+Z_1)$.
+
+Use only strictly pre-critical angles, away from the singular critical/grazing regime. Do not clip a post-critical Snell argument into $[-1,1]$ to manufacture a real transmission angle. Weak contrasts remain essential even when all waves propagate; a large-angle term does not make this a uniformly valid near-critical approximation.
+
+This approximation is widely used in seismic exploration for amplitude-versus-offset (AVO) analysis to detect hydrocarbons and characterize lithology.
+
+\vspace{0.5cm}
+\textbf{Physical Meaning of AVO Parameters}
+
+\begin{itemize}
+    \item \textbf{$R_0$}: Measures the impedance contrast at normal incidence
+    \item \textbf{$G$}: Captures the angle-dependent behavior, sensitive to fluid content and Poisson's ratio changes
+    \item \textbf{$F$}: Important at large angles, related to P-wave velocity contrast
+\end{itemize}
+
+\section*{Summary}
+
+The P-SV problem is significantly more complex than the SH problem due to:
+\begin{enumerate}
+    \item Mode conversion between P and SV waves
+    \item Coupling through both displacement and stress boundary conditions
+    \item Four coupled equations instead of two
+    \item Angle-dependent behavior that depends on both $\alpha$ and $\beta$
+\end{enumerate}
+
+The exact Zoeppritz equations provide the complete solution, while Shuey's approximation offers a practical, linearized alternative for seismic interpretation.
+
+\begin{thebibliography}{9}
+\bibitem{aki} K. Aki and P. G. Richards, \emph{Quantitative Seismology}, 2nd ed., University Science Books, 2002.
+\bibitem{shuey} R. T. Shuey, A simplification of the Zoeppritz equations, \emph{Geophysics} 50 (1985), 609--614.
+\bibitem{wit} A. Davolio, V. Grosfeld and L. T. Santos, \emph{Impedance-type approximations of the P--P and P--S reflection coefficients and prediction of elastic parameters}, WIT Annual Report (2005), pp. 199--208. \url{https://www.wit.uni-hamburg.de/import/documents/reports/2005/wit2005-davolio.pdf}
+\end{thebibliography}
+\end{document}
