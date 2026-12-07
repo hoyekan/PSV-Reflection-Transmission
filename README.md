@@ -66,7 +66,7 @@ Physical conventions
 --------------------
 
 Incident P, $e^{+i\omega t}$, medium 1 at z>0, medium 2 at z<0,
-SV displacement ($-\psi_z, \psi_x$), outgoing evanescent Im(kz)<=0. Solids must have
+SV displacement ($-\psi_z, \psi_x$), outgoing evanescent $Im(kz)<=0$. Solids must have
 positive density, shear modulus and bulk modulus. Fluid interfaces, incident SV,
 anisotropy, attenuation and layers are outside this solver's scope. See function
 docstrings and the notebook for coefficient definitions, units and limitations.
