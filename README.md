@@ -1,4 +1,4 @@
-## P-SV reflection/transmission study
+# P-SV reflection/transmission study
 
 Compute and visualise exact P-incidence P-SV reflection and transmission at a
 welded elastic interface or a traction-free surface. The Python module provides
@@ -33,19 +33,21 @@ Setup and command-line usage
 ----------------------------
 
 Python 3.10+ is required. In a suitable environment:
-
+```python
   python -m pip install -r requirements.txt
   python plot_zoeppritz.py --csv curves.csv
   python plot_zoeppritz.py --free-surface --csv free_surface.csv
   python plot_zoeppritz.py --model 3000 1500 2400 5000 2700 2700 --out custom.png
+```
 
 Notebook and development checks
 -------------------------------
-
+```python
   python -m pip install -r requirements-dev.txt
   python -m pytest -q
   python -m ruff check .
   python -m ruff format --check .
+```
 
 Open the notebook from this project directory and use Restart Kernel and Run All.
 The default notebook execution displays figures without writing files. Its final
