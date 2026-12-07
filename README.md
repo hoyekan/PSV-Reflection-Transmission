@@ -21,9 +21,8 @@ File purposes
 | requirements-dev.txt | Dependencies for notebooks, automated checks and code formatting. |
 | .gitattributes | Text line-ending rules and binary-file declarations for Git. |
 | .gitignore | Exclusions for generated caches, exports and LaTeX build files. |
-| theory/P_SV_Wave_Reflection_and_Transmission_Coefficients.tex | Canonical LaTeX source for the complete derivation. |
-| theory/P_SV_Wave_Reflection_and_Transmission_Coefficients.pdf | Compiled derivation and physical interpretation. |
-| theory/P-SV Wave Reflection and Transmission Coefficients.txt | Plain-text copy of the LaTeX source. |
+| theory/*.tex | Canonical LaTeX source for the complete derivation. |
+| theory/*.pdf | Compiled derivation and physical interpretation. |
 | theory/mode_conversion.png | Geometry of incident, reflected and transmitted P-SV waves at an interface. |
 | theory/free_surface.png | Geometry of incident and reflected waves at a traction-free surface. |
 
