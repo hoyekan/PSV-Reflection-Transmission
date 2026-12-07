@@ -57,9 +57,9 @@ Compile the theory.
 -------------------
 
 From the theory directory, use a LaTeX installation, e.g.:
-
+```
   tectonic P_SV_Wave_Reflection_and_Transmission_Coefficients.tex
-
+```
 Keep mode_conversion.png and free_surface.png beside the .tex file. Tectonic may need
 to fetch standard LaTeX packages/fonts on first use.
 
