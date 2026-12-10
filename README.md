@@ -68,7 +68,7 @@ Notation and model order
 
 | Theory symbol | Python argument | Meaning | SI unit |
 | --- | --- | --- | --- |
-| alpha_1, alpha_2 | a1, a2 | P-wave speeds in media 1 and 2 | m/s |
+| $\alpha_1$, alpha_2 | a1, a2 | P-wave speeds in media 1 and 2 | m/s |
 | beta_1, beta_2 | b1, b2 | SV-wave speeds in media 1 and 2 | m/s |
 | rho_1, rho_2 | r1, r2 | Densities in media 1 and 2 | kg/m^3 |
 | i_1 | deg | Incident P angle from the interface normal | degrees |
