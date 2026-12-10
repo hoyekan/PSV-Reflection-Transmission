@@ -7,7 +7,7 @@ SV polarity follows u=(-psi_z, psi_x). Only lossless, homogeneous, isotropic,
 elastically stable solids and incident P are implemented (not fluids or SV
 incidence). Use consistent velocity and density units; plot labels assume SI.
 
-Examples:
+Examples usage via CLI:
     python plot_zoeppritz.py --csv curves.csv
     python plot_zoeppritz.py --free-surface --csv free_surface.csv
     python plot_zoeppritz.py --model 3000 1500 2400 5000 2700 2700
@@ -24,6 +24,7 @@ from numpy.typing import ArrayLike, NDArray
 DEFAULT_MODEL = (3000.0, 1500.0, 2400.0, 5000.0, 2700.0, 2700.0)
 COEFFICIENT_NAMES = ("R_PP", "R_PS", "T_PP", "T_PS")
 SERIES = ("#0072B2", "#D55E00", "#009E73", "#CC79A7")
+# Blue, Orange, Green/Teal, Magenta/Pink
 
 
 def _positive_scalar(value: float, name: str) -> float:
@@ -61,10 +62,26 @@ def _angles(deg: ArrayLike) -> NDArray[np.float64]:
 def kz(v: float, kx: ArrayLike, w: float) -> NDArray[np.complex128]:
     """Return the outgoing vertical wavenumber for exp(+i*omega*t).
 
-    Positive real roots propagate; negative imaginary roots decay. In particular,
-    exp(+i*kz*z) decays into z<0 and exp(-i*kz*z) decays into z>0.
-    ``w`` is positive angular frequency (rad/s), and ``kx`` must be real.
-    """
+    Parameters
+    ----------
+    v : float
+        Positive wave speed, in m/s when using SI units.
+    kx : array_like
+        Real horizontal wavenumber, in rad/m when using SI units.
+    w : float
+        Positive angular frequency in rad/s: w = 2*pi*frequency_hz.
+
+    Returns
+    -------
+    complex scalar or ndarray
+        Vertical wavenumber with the same shape as kx. Propagating roots are
+        positive real; evanescent roots are negative imaginary.
+
+    Notes
+    -----
+    With medium 1 at z>0 and medium 2 at z<0, exp(+i*kz*z) decays into z<0
+    and exp(-i*kz*z) decays into z>0. This sign follows from the complete
+    time/spatial convention, not from a principal-root rule alone."""
     v, w = _positive_scalar(v, "velocity"), _positive_scalar(w, "angular frequency")
     if np.iscomplexobj(kx):
         raise ValueError("horizontal wavenumber must be real for this lossless solver")
@@ -84,17 +101,49 @@ def zoeppritz(
     deg: ArrayLike,
     w: float = 2.0 * np.pi * 30.0,
 ) -> tuple[NDArray[np.complex128], NDArray[np.float64]]:
-    """Return P-incidence displacement coefficients and normalized normal fluxes.
+    """Solve the welded-interface problem for incident P and return normal fluxes.
 
-    Parameters: Vp1, Vs1, rho1, Vp2, Vs2, rho2, incidence in degrees. Both
-    outputs have shape (N,4), even for scalar input, ordered R_PP,R_PS,T_PP,T_PS.
-    Coefficients equal potential ratios times incident_speed/scattered_speed.
-    Above critical angles they are analytic scalar coefficients, not Euclidean
-    displacement norms. Evanescent modes can have nonzero amplitude and zero
-    normal flux. Exactly 90 degrees is excluded because incident normal flux
-    vanishes. ``w`` specifies positive angular frequency in rad/s; coefficients
-    do not depend on frequency. Fluids and unstable elastic parameters are rejected.
-    """
+    Parameters
+    ----------
+    a1, b1, r1 : float
+        Medium-1 P speed, SV speed and density (Vp1, Vs1, rho1).
+    a2, b2, r2 : float
+        Medium-2 P speed, SV speed and density (Vp2, Vs2, rho2).
+    deg : array_like
+        Incident P angle measured from the interface normal, in degrees.
+        Supply a scalar or nonempty 1D sequence satisfying 0 <= deg < 90.
+    w : float, optional
+        Positive angular frequency in rad/s. The lossless, nondispersive
+        coefficients are frequency independent; w does not enter the scaled solve.
+
+    Returns
+    -------
+    coefficients : complex ndarray, shape (N, 4)
+        Dimensionless analytic displacement coefficients, with columns ordered
+        R_PP, R_PS, T_PP, T_PS. P is the incident mode; the second letter is
+        the scattered mode, with S denoting SV. R and T indicate the side.
+    energies : float ndarray, shape (N, 4)
+        Outgoing normal energy-flux fractions in the same column order,
+        normalized by incident normal flux. Each row should sum to one.
+        Scalar angle input still produces one row, shape (1, 4).
+
+    Raises
+    ------
+    ValueError
+        If properties or angles are nonfinite, nonreal or outside the supported
+        domain. Each solid requires rho>0, Vs>0 and Vp**2>(4/3)*Vs**2.
+    numpy.linalg.LinAlgError
+        If the numerical boundary matrix is singular.
+
+    Notes
+    -----
+    Use consistent speed and density units; plotting labels assume m/s and kg/m^3.
+    The matrix in theory Section 6 solves for potential ratios. Multiplication
+    by [1, Vp1/Vs1, Vp1/Vp2, Vp1/Vs2] converts them to the returned convention.
+    For evanescent modes these are analytic scalar amplitudes, not Euclidean
+    displacement norms. Their normal flux is zero even when amplitude is nonzero.
+    Exactly grazing incidence has zero incident normal flux and is excluded.
+    The time factor is exp(+i*omega*t); SV polarity follows u=(-psi_z, psi_x)."""
     a1, b1, r1 = _solid(a1, b1, r1, "medium 1")
     a2, b2, r2 = _solid(a2, b2, r2, "medium 2")
     _positive_scalar(w, "angular frequency")
@@ -102,6 +151,8 @@ def zoeppritz(
     theta = np.deg2rad(angles)
     # Nondimensionalize velocity by Vp1 and density by rho1 to remove omega
     # and avoid mixing small displacement rows with huge SI traction rows.
+    # These p and q variables equal Vp1 times the physical slownesses (s/m).
+    # mu is scaled by rho1*Vp1**2; n below is M/(rho1*omega**2) in Section 6.
     p, qa1 = np.sin(theta), np.cos(theta)
     # q**2 = (Vp1/v)**2 - sin(i)**2, rewritten to retain cos(i)**2.
     # Subtracting sin(i)**2 from 1 loses all grazing-angle information once
@@ -111,6 +162,9 @@ def zoeppritz(
     )
     mu1, mu2 = (b1 / a1) ** 2, (r2 / r1) * (b2 / a1) ** 2
     n1, n2 = 1.0 - 2 * mu1 * p**2, r2 / r1 - 2 * mu2 * p**2
+    # Columns are potential ratios [R_PP, R_PS, T_PP, T_PS]. Rows enforce
+    # continuity of [u_x, u_z, sigma_xz, sigma_zz], with the signs in Section 6.
+    # Each angle has its own 4x4 matrix; rhs contains the unit incident P field.
     matrix = np.empty((angles.size, 4, 4), dtype=complex)
     matrix[:, 0] = np.stack([p, -qb1, -p, -qb2], axis=-1)
     matrix[:, 1] = np.stack([-qa1, -p, -qa2, p], axis=-1)
@@ -130,18 +184,42 @@ def zoeppritz(
 
 
 def free_surface(a: float, b: float, deg: ArrayLike) -> tuple[NDArray, NDArray, NDArray]:
-    """Return R_P, R_SV in the *potential* convention and their energy sum.
+    """Return incident-P reflection at a traction-free surface.
 
-    Returns three arrays of shape (N,). Multiply R_SV by Vp/Vs to obtain the
-    displacement coefficient. The slowness form avoids cot(i) singularities:
-    normal incidence is exactly (-1,0). Exactly grazing is excluded; the limit
-    R_P -> -1 has an exception at lambda=0 (Vp/Vs=sqrt(2)), where R_P -> +1.
-    Density cancels from the zero-traction problem.
-    """
+    Parameters
+    ----------
+    a, b : float
+        Halfspace P and SV speeds (Vp, Vs) in consistent units. They must
+        describe a stable elastic solid: Vp**2 > (4/3)*Vs**2.
+    deg : array_like
+        Scalar or nonempty 1D sequence of incident P angles in degrees,
+        measured from the surface normal, with 0 <= deg < 90.
+
+    Returns
+    -------
+    rp : float ndarray, shape (N,)
+        Reflected P potential divided by incident P potential.
+    rsv : float ndarray, shape (N,)
+        Reflected SV potential divided by incident P potential. Multiply by
+        Vp/Vs to compare with the displacement R_PS returned by zoeppritz.
+    energy_sum : float ndarray, shape (N,)
+        Sum of reflected P and SV normal-flux fractions; it should equal one.
+
+    Notes
+    -----
+    Density cancels from the zero-traction equations in theory Sections 7-8.
+    The slowness formula is regular at normal incidence, where (rp,rsv)=(-1,0).
+    Internally p and q are scaled by Vp; the dimensionless ratios are unchanged.
+    Exactly grazing incidence is excluded. As the angle approaches 90 degrees,
+    rp tends to -1 unless lambda=0 (Vp/Vs=sqrt(2)), when it tends to +1.
+    The function uses the same domain validation as zoeppritz and raises
+    ValueError for unsupported properties or angles."""
     a, b, _ = _solid(a, b, 1.0, "halfspace")
     theta = np.deg2rad(_angles(deg))
     p, qa = np.sin(theta), np.cos(theta)
     qb = np.sqrt((a / b) ** 2 - p**2)
+    # This equals (Vp/Vs)**2 - 2*sin(i)**2. Retaining cos(i)**2 is useful
+    # near grazing, especially for the lambda=0 case (Vp/Vs=sqrt(2)).
     d = ((a / b) ** 2 - 2.0) + 2.0 * qa**2
     coupling = 4 * p**2 * qa * qb
     denominator = d**2 + coupling
@@ -153,7 +231,21 @@ def free_surface(a: float, b: float, deg: ArrayLike) -> tuple[NDArray, NDArray, 
 
 
 def critical_angles(a1: float, a2: float, b2: float) -> list[tuple[float, str]]:
-    """List transmitted P/SV critical angles for incident P in ascending order."""
+    """List transmitted-mode critical angles for incident P.
+
+    Parameters
+    ----------
+    a1 : float
+        Positive incident P speed in medium 1.
+    a2, b2 : float
+        Positive transmitted P and SV speeds in medium 2, in the same units.
+
+    Returns
+    -------
+    list of (float, str)
+        Pairs of incident angle in degrees and mode label, sorted by angle.
+        A mode has a critical angle below 90 degrees only if its speed exceeds
+        a1. An empty list means no transmitted critical angle in that range."""
     a1 = _positive_scalar(a1, "incident Vp")
     modes = (
         (_positive_scalar(a2, "transmitted Vp"), "P critical"),
@@ -171,14 +263,34 @@ def approximations(
     r2: float,
     deg: ArrayLike,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
-    """Return equivalent average-angle Aki-Richards and three-term Shuey R_PP.
+    """Evaluate the average-angle Aki-Richards and three-term Shuey formulas.
 
-    Both use theta=(i1+i2)/2 and p_bar=sin(theta)/Vp_bar. This is the form
-    rearranged in the derivation; p_bar differs from the exact Snell parameter.
-    The outputs agree to roundoff. At/beyond critical incidence is rejected,
-    not clipped. Accuracy requires weak contrasts and angles away from critical
-    and grazing incidence; a real-valued result does not establish validity.
-    """
+    Parameters
+    ----------
+    a1, b1, r1, a2, b2, r2 : float
+        Vp1, Vs1, rho1, Vp2, Vs2, rho2, with the same units and stable-solid
+        conditions as zoeppritz.
+    deg : array_like
+        Scalar or nonempty 1D sequence of incident P angles in degrees,
+        strictly below the first transmitted critical angle and below 90 degrees.
+
+    Returns
+    -------
+    ar, shuey : float ndarrays, shape (N,)
+        Approximations to the dimensionless displacement R_PP. These two
+        algebraic forms agree to roundoff when evaluated with this convention.
+
+    Raises
+    ------
+    ValueError
+        If the model or angles are invalid, including critical/post-critical input.
+
+    Notes
+    -----
+    Theory Section 9 defines theta=(i1+i2)/2, arithmetic property means and
+    p_bar=sin(theta)/Vp_bar. This effective p_bar differs from the exact Snell
+    parameter. Accuracy requires weak contrasts and distance from critical and
+    grazing incidence; a real-valued result alone does not establish accuracy."""
     a1, b1, r1 = _solid(a1, b1, r1, "medium 1")
     a2, b2, r2 = _solid(a2, b2, r2, "medium 2")
     angles = _angles(deg)
@@ -189,6 +301,7 @@ def approximations(
     theta = 0.5 * (i1 + np.arcsin(np.sin(i1) * a2 / a1))
     am, bm, rm = (a1 + a2) / 2, (b1 + b2) / 2, (r1 + r2) / 2
     da, db, dr = (a2 - a1) / am, (b2 - b1) / bm, (r2 - r1) / rm
+    # shear*sin2 equals Vs_bar**2*p_bar**2 in the average-medium notation.
     sin2, shear = np.sin(theta) ** 2, (bm / am) ** 2
     ar = 0.5 * (1 - 4 * shear * sin2) * dr + 0.5 * da / np.cos(theta) ** 2 - 4 * shear * sin2 * db
     intercept = 0.5 * (dr + da)
@@ -198,12 +311,23 @@ def approximations(
 
 
 def clean_phase(c: ArrayLike, tol: float = 1e-9, atol: float = 1e-12) -> NDArray:
-    """Return principal phase in degrees, masking negligible amplitudes with NaN.
+    """Return principal phase in degrees, masking negligible amplitudes.
 
-    Near-real negative values use +180 degrees consistently. ``tol`` is relative
-    imaginary tolerance; ``atol`` is the absolute amplitude threshold below
-    which phase is not interpreted. Scalars and arrays are supported.
-    """
+    Parameters
+    ----------
+    c : array_like
+        Complex or real analytic amplitude coefficients; scalars are supported.
+    tol : float, optional
+        Nonnegative relative imaginary tolerance for treating c as real.
+    atol : float, optional
+        Nonnegative absolute amplitude threshold for reporting phase as NaN.
+
+    Returns
+    -------
+    ndarray
+        Phase in degrees with the input shape (a scalar input gives a 0D array).
+        Nearly real negative coefficients use +180 degrees consistently.
+        Coefficients with magnitude <= atol have undefined/masked phase."""
     if not np.isfinite(tol) or not np.isfinite(atol) or min(tol, atol) < 0:
         raise ValueError("phase tolerances must be finite and nonnegative")
     c = np.asarray(c, dtype=complex)
@@ -235,7 +359,27 @@ def _mark_critical(ax, critical: list[tuple[float, str]]) -> None:
 
 
 def plot_interface(model: ArrayLike = DEFAULT_MODEL, deg: ArrayLike | None = None):
-    """Return an interface figure without changing Matplotlib's global backend."""
+    """Create the four-panel interface figure for an incident P wave.
+
+    Parameters
+    ----------
+    model : sequence of six floats, optional
+        Vp1, Vs1, rho1, Vp2, Vs2, rho2. SI units are assumed by the figure labels.
+    deg : array_like or None, optional
+        Incident angles in degrees. None selects 1200 samples from 0 to 89.9.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Magnitude, principal phase, pre-critical AVO and normal-energy residual
+        panels. The caller displays/saves/closes the figure; this function does
+        not select a backend or write files.
+
+    Notes
+    -----
+    Coefficients use the displacement convention. Large contrasts can cause
+    substantial linearization error. The residual plot uses a display floor
+    of machine epsilon, while the numerical energy values remain unchanged."""
     import matplotlib.pyplot as plt
 
     a1, b1, r1, a2, b2, r2 = model
@@ -286,7 +430,20 @@ def plot_interface(model: ArrayLike = DEFAULT_MODEL, deg: ArrayLike | None = Non
 
 
 def plot_free_surface(a: float = 3000, b: float = 1500, deg: ArrayLike | None = None):
-    """Return the free-surface figure in the potential-amplitude convention."""
+    """Create the free-surface coefficient and normal-energy residual figure.
+
+    Parameters
+    ----------
+    a, b : float, optional
+        Halfspace Vp and Vs in m/s, as assumed by the figure labels.
+    deg : array_like or None, optional
+        Incident P angles in degrees. None selects 1000 samples from 0 to 89.9.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Two panels using the potential-amplitude convention of free_surface.
+        The caller displays/saves/closes the figure. No file is written here."""
     import matplotlib.pyplot as plt
 
     angles = _angles(np.linspace(0, 89.9, 1000) if deg is None else deg)
@@ -307,7 +464,21 @@ def plot_free_surface(a: float = 3000, b: float = 1500, deg: ArrayLike | None = 
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Run the headless CLI and optionally export either mode to CSV."""
+    """Run the plotting command-line interface and optional CSV export.
+
+    Parameters
+    ----------
+    argv : list of str or None, optional
+        Arguments excluding the executable/script name. None reads sys.argv.
+
+    Notes
+    -----
+    The CLI selects a headless backend, saves a 600 dpi figure and closes it.
+    --model takes Vp1 Vs1 rho1 Vp2 Vs2 rho2 in SI units. --free-surface uses
+    the medium-1 properties. --csv writes explicitly named coefficients and
+    normal-flux fractions; the free-surface CSV includes both potential and
+    displacement conventions. Output paths are relative to the working directory
+    unless absolute paths are supplied. Parent directories must already exist."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--model",

@@ -101,9 +101,10 @@ fluxes. The notebook displays figures and exports only when EXPORT is enabled.
 
 Validation suite and results
 ----------------------------
-The automated suite contains 42 passing cases: 10 exact symbolic derivation
-checks and 32 numerical/CLI checks, with warnings treated as errors. The symbolic
-checks read the printed matrix entries and AVO coefficients from the LaTeX source:
+The automated suite contains 51 passing cases: 10 exact symbolic derivation
+checks, 32 numerical/CLI checks and 9 notebook model-adaptation checks, with
+warnings treated as errors. Symbolic checks read the printed matrix entries
+and AVO coefficients from the LaTeX source:
   - Displacement-potential, Hooke-stress and Navier identities.
   - Every potential matrix and incident-wave vector in the source.
   - Conversion to the printed trigonometric matrix and right-hand side.
@@ -123,7 +124,22 @@ The numerical/CLI checks cover:
   - Random stable media and unit/frequency invariance.
   - Input domains, scalar phases and both CLI export modes.
 
-The notebook contains 16 cells, including 8 code cells executed in order with
+The notebook checks execute every code cell for P-only and P/SV critical
+angles, no critical angles, identical media, weak contrasts, stable negative
+lambda, zero lambda, small critical angles and a notebook model override. They
+also check that setup reads saved script settings in a kernel with cached
+settings and that both export modes receive the selected model in separate
+Python processes without changing the notebook plotting backend. The default
+notebook displays figures without writing files. Model-derived example angles
+and conditional radiation/AVO checks require no model-specific manual edits.
+
+A live-kernel check executes successive P-critical, P/SV-critical and no-critical
+models without restarting the kernel, including a run after enabling exports.
+The plotted coefficient, AVO, energy and free-surface data follow the selected
+model. Both CSV exports match direct solver values, PNG exports retain 600 dpi,
+and the inline plotting backend remains available throughout.
+
+The notebook contains 22 cells, including 8 code cells executed in order with
 saved outputs and no cell errors. The module, tests and notebook pass Ruff lint
 and formatting checks. The 29-page theory PDF is compiled from the canonical
 .tex source, rendered and visually checked. Its LaTeX log contains no layout,
@@ -131,9 +147,26 @@ missing-character or reference warnings. The .txt source matches the .tex file.
 
 Default interface: max |sum(E)-1| = 1.1102230246251565e-15.
 Default free surface: max |sum(E)-1| = 6.661338147750939e-16.
-Independent notebook boundary reconstruction has residuals around 1e-16 to
-1e-15 through 80 degrees and 4.27e-12 at 89.9 degrees.
-Maximum notebook Aki-Richards/Shuey difference: about 1.94e-16.
+Independent notebook boundary reconstruction has scaled residuals around 1e-16
+to 1e-15 through 80 degrees and 3.02e-14 at 89.9 degrees. Each component is
+normalized by the larger of its incident reference scale (1/Vp1 for displacement,
+rho1 for traction at unit potential and omega=1) and summed wave magnitudes.
+Maximum notebook Aki-Richards/Shuey difference: about 1.39e-16.
+
+Independent high-precision comparison
+-------------------------------------
+An 80-decimal-digit calculation constructs displacements and tractions directly
+from the potentials and Hooke's law, then solves the boundary conditions with
+arbitrary-precision arithmetic. It agrees with the numerical implementation in
+226 interface cases and 42 free-surface cases. The sample includes normal and
+near-grazing incidence, neighbourhoods on both sides of transmitted critical
+angles, identical media, stable negative-lambda media and the lambda=0 limit.
+
+The maximum coefficient difference, scaled componentwise as
+  |C_double-C_reference| / (1+|C_reference|),
+is 8.43e-13 for interface cases and 1.17e-15 for free-surface cases. The maximum
+interface normal-energy residual across this sample is 1.23e-15. These figures
+describe the sampled cases under the documented model assumptions.
 
 Validation environment: Python 3.13.9, NumPy 2.2.6, Matplotlib 3.10.6,
 nbclient 0.11.0, nbformat 5.11.1 and SymPy 1.14.0. Tectonic/XeLaTeX compiles the theory;
