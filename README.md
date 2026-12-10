@@ -8,7 +8,7 @@ same module for worked examples and physical validation.
 Where to start
 --------------
 
-The intended reader knows basic linear elasticity, complex plane-wave notation
+Assuming the intended reader knows basic linear elasticity, complex plane-wave notation
 and introductory NumPy. Read in this order:
 
 1. Read the scope, notation and worked example in this README.
