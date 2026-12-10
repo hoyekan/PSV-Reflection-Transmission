@@ -1,5 +1,4 @@
-P-SV reflection/transmission study
-==================================
+## P-SV reflection/transmission study
 
 Compute and visualise exact P-incidence P-SV reflection and transmission at a
 welded elastic interface or a traction-free surface. The Python module provides
@@ -40,9 +39,8 @@ File purposes
 | requirements-dev.txt | Dependencies for notebooks, automated checks and code formatting. |
 | .gitattributes | Text line-ending rules and binary-file declarations for Git. |
 | .gitignore | Exclusions for generated caches, exports and LaTeX build files. |
-| theory/P_SV_Wave_Reflection_and_Transmission_Coefficients.tex | Canonical LaTeX source for the complete derivation. |
-| theory/P_SV_Wave_Reflection_and_Transmission_Coefficients.pdf | Compiled derivation and physical interpretation. |
-| theory/P-SV Wave Reflection and Transmission Coefficients.txt | Plain-text copy of the LaTeX source. |
+| theory/*.tex | Canonical LaTeX source for the complete derivation. |
+| theory/*.pdf | Compiled derivation and physical interpretation. |
 | theory/mode_conversion.png | Geometry of incident, reflected and transmitted P-SV waves at an interface. |
 | theory/free_surface.png | Geometry of incident and reflected waves at a traction-free surface. |
 
@@ -53,11 +51,12 @@ Setup and command-line usage
 ----------------------------
 
 Python 3.10+ is required. In a suitable environment:
-
+```python
   python -m pip install -r requirements.txt
   python plot_zoeppritz.py --csv curves.csv
   python plot_zoeppritz.py --free-surface --csv free_surface.csv
   python plot_zoeppritz.py --model 3000 1500 2400 5000 2700 2700 --out custom.png
+```
 
 The first command-line example saves zoeppritz_avo.png and curves.csv in the
 working directory. The free-surface example saves zoeppritz_free_surface.png
@@ -137,11 +136,12 @@ not be interpreted as signs of a fixed Cartesian displacement component.
 
 Notebook and development checks
 -------------------------------
-
+```python
   python -m pip install -r requirements-dev.txt
   python -m pytest -q
   python -m ruff check .
   python -m ruff format --check .
+```
 
 Open the notebook from this project directory and use Restart Kernel and Run All.
 Use the same Python environment for package installation and the notebook kernel;
@@ -163,17 +163,16 @@ Compile the theory.
 -------------------
 
 From the theory directory, use a LaTeX installation, e.g.:
-
+```
   tectonic P_SV_Wave_Reflection_and_Transmission_Coefficients.tex
-
-Keep mode_conversion.png and free_surface.png beside the .tex file. Tectonic may need
-to fetch standard LaTeX packages/fonts on first use.
+```
+Keep `mode_conversion.png` and `free_surface.png` beside the `.tex` file. These figures are part of the derivation. Tectonic may need to fetch standard LaTeX packages/fonts on first use. 
 
 Physical conventions
 --------------------
 
-Incident P, exp(+i*omega*t), medium 1 at z>0, medium 2 at z<0,
-SV displacement (-psi_z, psi_x), outgoing evanescent Im(kz)<=0. Solids must have
+Incident P, $e^{+i\omega t}$, medium 1 at z>0, medium 2 at z<0,
+SV displacement ($-\psi_z, \psi_x$), outgoing evanescent $Im(kz)<=0$. Solids must have
 positive density, shear modulus and bulk modulus. Fluid interfaces, incident SV,
 anisotropy, attenuation and layers are outside this solver's scope. See function
 docstrings and the notebook for coefficient definitions, units and limitations.
