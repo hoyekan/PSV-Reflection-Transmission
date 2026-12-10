@@ -98,8 +98,8 @@ Python import path:
   print(energies.sum(axis=1))
 ```
 
-The normal-incidence row is approximately [0.30434783, 0, 0.69565217, 0], in
-the order [R_PP, R_PS, T_PP, T_PS]. The three energy sums should be one to
+The normal-incidence row is approximately `[0.30434783, 0, 0.69565217, 0]`, in
+the order `[R_PP, R_PS, T_PP, T_PS]`. The three energy sums should be one to
 floating-point accuracy. Index [0] means the first sampled angle, not the
 reflected P column; use coefficients[:, 0] for that column at every angle.
 
