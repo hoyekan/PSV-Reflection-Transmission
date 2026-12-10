@@ -84,17 +84,19 @@ R_PP and R_PS denote reflected P and SV waves in medium 1; T_PP and T_PS denote
 transmitted P and SV waves in medium 2. The first letter after the underscore
 is the incident mode, P; the second is the scattered mode, with S denoting SV.
 
-Small Python example
+Usage example
 --------------------
 
 Run this in a Python session or a notebook cell with the project root on the
 Python import path:
 
+```python
   import plot_zoeppritz as z
   model = (3000, 1500, 2400, 5000, 2700, 2700)
   coefficients, energies = z.zoeppritz(*model, [0, 20, 50])
   print(coefficients[0])
   print(energies.sum(axis=1))
+```
 
 The normal-incidence row is approximately [0.30434783, 0, 0.69565217, 0], in
 the order [R_PP, R_PS, T_PP, T_PS]. The three energy sums should be one to
